@@ -68,6 +68,9 @@ fun main() {
 fun addTask() {
     print("Title: ")
     val title = readLine()?.trim().orEmpty()
+    if (title.isEmpty()) {
+        println("Title cannot be empty."); return
+    }
 
     print("Description: ")
     val description = readLine()?.trim().orEmpty()
