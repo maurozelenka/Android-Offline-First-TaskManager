@@ -8,21 +8,24 @@ Build a **command-line Kotlin program** to manage a list of tasks, focusing on *
 
 ## ✅ Implemented Features
 
-- Feature 1
-- Feature 2
-- Feature 3
+- Add task with title, description, due date and category
+- List all tasks showing ID, title and status (Done/Pending)
+- Mark a task as done by ID
+- Filter tasks by completed or pending
 
-## 🚧 Known Issues
+## 🚧 Known Issues 
 
-- Issue 1
-- Issue 2 (if any)
+- Tasks are not persisted (lost when program exits). 
 
 ## 📝 Notes
 
-- _Mention any deviations from the instructions or additional work._
-- _Specify any libraries used._
+- Code is split into two files:
+    - Main.kt → CLI menu 
+    - TaskManager.kt → Global variables and functions for task management
+- No external libraries are used; only Kotlin standard library.
+- Assignment follows the course requirement to delay classes/data classes until Week 2/3.
 
 ---
 
-> This assignment is part of the Mobile Development course at [University Name].  
+> This assignment is part of the Mobile Development course at Universidad de Vigo.  
 > See the course syllabus and lab instructions for more details.
