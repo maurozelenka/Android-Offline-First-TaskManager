@@ -36,7 +36,15 @@ fun main() {
         when (option) {
             1 -> addTask()
             2 -> listTasks()
-            //3 -> markTaskDone()
+            3 -> {
+                print("Enter task id: ")
+                val id = readLine()?.toIntOrNull()
+                if (id != null) {
+                    markTaskDone(id)
+                } else {
+                    println("Invalid id.")
+                }
+            }
             //4 -> filterTasks()
             0 -> { println("Bye!"); return }
             else -> println("Option not valid.")
@@ -90,9 +98,16 @@ fun listTasks() {
     }
 }
 
-
-fun markTaskDone(id: Int){
-
+fun markTaskDone(id: Int) {
+    for (task in tasks) {
+        val taskId = task[K_ID] as Int
+        if (taskId == id) {
+            task[K_ISDONE] = true
+            println("Task $id marked as done.")
+            return
+        }
+    }
+    println("Task with id=$id not found.")
 }
 
 fun filterTasks(completed: Boolean){
