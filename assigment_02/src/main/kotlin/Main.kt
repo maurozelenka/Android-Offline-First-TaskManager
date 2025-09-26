@@ -34,7 +34,7 @@ fun main() {
         val option = readLine()?.toIntOrNull()
 
         when (option) {
-            //1 -> addTask()
+            1 -> addTask()
             //2 -> listTasks()
             //3 -> markTaskDone()
             //4 -> filterTasks()
@@ -47,9 +47,32 @@ fun main() {
 
 //4. Functions to implement:
 
-fun addTask(){
+fun addTask() {
+    print("Title: ")
+    val title = readLine()?.trim().orEmpty()
 
+    print("Description: ")
+    val description = readLine()?.trim().orEmpty()
+
+    print("Due date (text): ")
+    val dueDate = readLine()?.trim().orEmpty()
+
+    print("Category: ")
+    val category = readLine()?.trim().orEmpty()
+
+    val task: Task = mutableMapOf(
+        K_ID to ++idTask,
+        K_TITLE to title,
+        K_ISDONE to false,
+        K_DESCRIPTION to description,
+        K_DUEDATE to dueDate,
+        K_CATEGORY to category
+    )
+
+    tasks.add(task)
+    println("Task added with id=${task[K_ID]}")
 }
+
 
 fun listTasks(){
 
