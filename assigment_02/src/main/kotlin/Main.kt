@@ -45,7 +45,17 @@ fun main() {
                     println("Invalid id.")
                 }
             }
-            //4 -> filterTasks()
+            4 -> {
+                println("1) Completed tasks")
+                println("2) Pending tasks")
+                print("Choose filter: ")
+                when (readLine()?.toIntOrNull()) {
+                    1 -> filterTasks(true)
+                    2 -> filterTasks(false)
+                    else -> println("Invalid option.")
+                }
+            }
+
             0 -> { println("Bye!"); return }
             else -> println("Option not valid.")
         }
@@ -110,6 +120,23 @@ fun markTaskDone(id: Int) {
     println("Task with id=$id not found.")
 }
 
-fun filterTasks(completed: Boolean){
-
+fun filterTasks(completed: Boolean) {
+    var found = false
+    for (task in tasks) {
+        val isDone = task[K_ISDONE] as Boolean
+        if (isDone == completed) {
+            val id = task[K_ID]
+            val title = task[K_TITLE]
+            val status = if (completed) "Done" else "Pending"
+            println("[$id] $title - $status")
+            found = true
+        }
+    }
+    if (!found) {
+        if (completed) {
+            println("No completed tasks.")
+        } else {
+            println("No pending tasks.")
+        }
+    }
 }
