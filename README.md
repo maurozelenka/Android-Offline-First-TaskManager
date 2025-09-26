@@ -29,3 +29,4 @@ Build a **command-line Kotlin program** to manage a list of tasks, focusing on *
 
 > This assignment is part of the Mobile Development course at Universidad de Vigo.  
 > See the course syllabus and lab instructions for more details.
+✅ **Assignment 2 released**
