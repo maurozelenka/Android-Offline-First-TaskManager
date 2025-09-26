@@ -18,7 +18,31 @@ val tasks = mutableListOf<Task>()
 
 //3. Implement a menu-based CLI:
 fun main() {
+    while (true) {
+        println(
+            """
+            === TASK MANAGER ===
+            1) Add task
+            2) List tasks
+            3) Mark task as done
+            4) Show only completed / pending
+            0) Exit
+            """.trimIndent()
+        )
 
+        print("Choose an option: ")
+        val option = readLine()?.toIntOrNull()
+
+        when (option) {
+            //1 -> addTask()
+            //2 -> listTasks()
+            //3 -> markTaskDone()
+            //4 -> filterTasks()
+            0 -> { println("Bye!"); return }
+            else -> println("Option not valid.")
+        }
+        println()
+    }
 }
 
 //4. Functions to implement:
