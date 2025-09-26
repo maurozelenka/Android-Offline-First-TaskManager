@@ -35,7 +35,7 @@ fun main() {
 
         when (option) {
             1 -> addTask()
-            //2 -> listTasks()
+            2 -> listTasks()
             //3 -> markTaskDone()
             //4 -> filterTasks()
             0 -> { println("Bye!"); return }
@@ -73,10 +73,23 @@ fun addTask() {
     println("Task added with id=${task[K_ID]}")
 }
 
+fun listTasks() {
+    if (tasks.isEmpty()) {
+        println("There is no task available.")
+        return
+    }
 
-fun listTasks(){
+    println("=== LIST OF TASKS ===")
+    for (task in tasks) {
+        val id = task[K_ID]
+        val title = task[K_TITLE]
+        val isDone = task[K_ISDONE] as Boolean
 
+        val status = if (isDone) "Done" else "Pending"
+        println("[$id] $title - $status")
+    }
 }
+
 
 fun markTaskDone(id: Int){
 
