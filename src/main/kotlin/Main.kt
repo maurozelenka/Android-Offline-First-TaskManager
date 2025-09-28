@@ -2,6 +2,8 @@ package org.example
 
 //3. Implement a menu-based CLI:
 fun main() {
+    val controller = TaskController()
+
     while (true) {
         println(
             """
@@ -18,13 +20,13 @@ fun main() {
         val option = readLine()?.toIntOrNull()
 
         when (option) {
-            1 -> addTask()
-            2 -> listTasks()
+            1 -> controller.addTask()
+            2 -> controller.getAllTasks()
             3 -> {
                 print("Enter task id: ")
                 val id = readLine()?.toIntOrNull()
                 if (id != null) {
-                    markTaskDone(id)
+                    controller.markTaskDone(id)
                 } else {
                     println("Invalid id.")
                 }
@@ -34,8 +36,8 @@ fun main() {
                 println("2) Pending tasks")
                 print("Choose filter: ")
                 when (readLine()?.toIntOrNull()) {
-                    1 -> filterTasks(true)
-                    2 -> filterTasks(false)
+                    1 -> controller.filterTasks(true)
+                    2 -> controller.filterTasks(false)
                     else -> println("Invalid option.")
                 }
             }

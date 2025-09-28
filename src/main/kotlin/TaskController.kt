@@ -10,6 +10,7 @@ class TaskController {
 
     fun markTaskDone(id: Int): Boolean {
 
+        return true
     }
 
     fun getAllTasks(){
