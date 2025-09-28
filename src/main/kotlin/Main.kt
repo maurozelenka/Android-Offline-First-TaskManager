@@ -20,7 +20,39 @@ fun main() {
         val option = readLine()?.toIntOrNull()
 
         when (option) {
-            1 -> controller.addTask()
+            1 -> {
+                print("Title: ")
+                val title = readLine()?.trim().orEmpty()
+                if (title.isEmpty()) {
+                    println("Title cannot be empty.")
+                    continue
+                }
+
+                print("Description: ")
+                val description = readLine()?.trim().orEmpty()
+
+                print("Due date (YYYY-MM-DD): ")
+                val dueDateStr = readLine()?.trim().orEmpty()
+                val dueDate = try {
+                    java.time.LocalDate.parse(dueDateStr)
+                } catch (e: Exception) {
+                    println("Invalid date format.")
+                    continue
+                }
+
+                println("Choose category: " + Category.values().toList())
+                print("Category: ")
+                val categoryInput = readLine()?.trim()?.uppercase()
+                val category = Category.values().find { it.name == categoryInput }
+                if (category == null) {
+                    println("Invalid category.")
+                    continue
+                }
+
+                val task = controller.addTask(title, description, dueDate, category)
+                println("Task added with id=${task.id}")
+            }
+
             2 -> controller.getAllTasks()
             3 -> {
                 print("Enter task id: ")
@@ -31,6 +63,7 @@ fun main() {
                     println("Invalid id.")
                 }
             }
+
             4 -> {
                 println("1) Completed tasks")
                 println("2) Pending tasks")
