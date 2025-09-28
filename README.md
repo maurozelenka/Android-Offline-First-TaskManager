@@ -1,17 +1,26 @@
-# 📱 Mobile Task Manager – Assignment 2
+# 📱 Mobile Task Manager – Assignment 3
 
-This repository contains the implementation for **Assignment 2** of the Task Manager App project.
+This repository contains the implementation for **Assignment 3** of the Task Manager App project.
 
 ## 🎯 Assignment Goal
 
-Build a **command-line Kotlin program** to manage a list of tasks, focusing on **functional design** (using functions instead of classes).  
+Refactor the initial CLI task manager into an **object-oriented architecture**, introducing a structured domain model, a controller for task operations, and enums for category management.
 
 ## ✅ Implemented Features
 
-- Add task with title, description, due date and category
-- List all tasks showing ID, title and status (Done/Pending)
-- Mark a task as done by ID
-- Filter tasks by completed or pending
+- Task class (`Task.kt`) with fields: `id`, `title`, `description`, `dueDate`, `category`, `isDone`.
+- Category enum (`Category.kt`) to classify tasks (`WORK`, `PERSONAL`, `URGENT`).
+- LocalDate extension (`Extensions.kt`) to format dates as `MM dd`.
+- TaskController (`TaskController.kt`) encapsulating all operations:
+  - addTask(title, description, dueDate, category)
+  - markTaskDone(id)
+  - getAllTasks()
+  - filterTasks(completed)
+- Main menu (`Main.kt`) for user interaction:
+  - Add task (with validation for title, due date, and category)
+  - List all tasks (showing formatted due date and category)
+  - Mark task as done
+  - Filter by completed or pending tasks
 
 ## 🚧 Known Issues 
 
@@ -19,14 +28,8 @@ Build a **command-line Kotlin program** to manage a list of tasks, focusing on *
 
 ## 📝 Notes
 
-- Code is split into two files:
-    - Main.kt → CLI menu 
-    - TaskManager.kt → Global variables and functions for task management
-- No external libraries are used; only Kotlin standard library.
-- Assignment follows the course requirement to delay classes/data classes until Week 2/3.
-
----
+- Code is modularized into multiple files for clarity:
+  - `Task.kt`, `Category.kt`, `Extensions.kt`, `TaskController.kt`, `Main.kt`.
 
 > This assignment is part of the Mobile Development course at Universidad de Vigo.  
 > See the course syllabus and lab instructions for more details.
-✅ **Assignment 2 released**
