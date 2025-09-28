@@ -7,52 +7,18 @@ class TaskController {
     private var nextId = 1
 
     fun addTask(title: String, description: String, dueDate: LocalDate, category: Category): Task {
-        val task = Task(
-            id = nextId++,
-            title = title,
-            description = description,
-            dueDate = dueDate,
-            category = category,
-            isDone = false
-        )
+        val task = Task(nextId++, title, description, dueDate, category, false)
         tasks.add(task)
         return task
     }
 
-
     fun markTaskDone(id: Int): Boolean {
-        val task = tasks.find { it.id == id } ?: return false
-        task.isDone = true
+        val t = tasks.find { it.id == id } ?: return false
+        t.isDone = true
         return true
     }
 
+    fun getAllTasks(): List<Task> = tasks.toList()
 
-    fun getAllTasks() {
-        if (tasks.isEmpty()) {
-            println("No tasks available.")
-            return
-        }
-        println("=== LIST OF TASKS ===")
-        for (task in tasks) {
-            val status = if (task.isDone) "Done" else "Pending"
-            println("[${task.id}] ${task.title} - $status - ${task.category} - ${task.dueDate.formatShort()}")
-        }
-    }
-
-    fun filterTasks(completed: Boolean) {
-        val filtered = tasks.filter { it.isDone == completed }
-
-        if (filtered.isEmpty()) {
-            if (completed) println("No completed tasks.")
-            else println("No pending tasks.")
-            return
-        }
-
-        println("=== ${if (completed) "COMPLETED" else "PENDING"} TASKS ===")
-        for (t in filtered) {
-            val status = if (t.isDone) "Done" else "Pending"
-            println("[${t.id}] ${t.title} - $status - ${t.category} - ${t.dueDate.formatShort()}")
-        }
-    }
-
+    fun filterTasks(completed: Boolean): List<Task> = tasks.filter { it.isDone == completed }
 }

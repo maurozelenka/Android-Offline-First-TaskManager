@@ -12,10 +12,10 @@ Refactor the initial CLI task manager into an **object-oriented architecture**, 
 - Category enum (`Category.kt`) to classify tasks (`WORK`, `PERSONAL`, `URGENT`).
 - LocalDate extension (`Extensions.kt`) to format dates as `MM dd`.
 - TaskController (`TaskController.kt`) encapsulating all operations:
-  - addTask(title, description, dueDate, category)
-  - markTaskDone(id)
-  - getAllTasks()
-  - filterTasks(completed)
+  - addTask(title, description, dueDate, category): Task
+  - markTaskDone(id): Boolean
+  - getAllTasks(): List<Task>
+  - filterTasks(completed: Boolean): List<Task>
 - Main menu (`Main.kt`) for user interaction:
   - Add task (with validation for title, due date, and category)
   - List all tasks (showing formatted due date and category)

@@ -1,5 +1,16 @@
 package org.example
 
+//Función auxiliar para imprimir listas de tareas
+fun printTasks(list: List<Task>) {
+    if (list.isEmpty()) {
+        println("No tasks.")
+    } else {
+        list.forEach { t ->
+            println("[${t.id}] ${t.title} - ${if (t.isDone) "Done" else "Pending"} - ${t.category} - ${t.dueDate.formatShort()}")
+        }
+    }
+}
+
 //3. Implement a menu-based CLI:
 fun main() {
     val controller = TaskController()
@@ -23,15 +34,15 @@ fun main() {
             1 -> {
                 var toret = false
                 var title: String
-                do{
-                print("Title: ")
-                title = readLine()?.trim().orEmpty()
-                if (title.isEmpty()) {
-                    println("Title cannot be empty.")
-                }else
-                    toret = true
-                }
-                while (!toret)
+                do {
+                    print("Title: ")
+                    title = readLine()?.trim().orEmpty()
+                    if (title.isEmpty()) {
+                        println("Title cannot be empty.")
+                    } else {
+                        toret = true
+                    }
+                } while (!toret)
 
                 print("Description: ")
                 val description = readLine()?.trim().orEmpty()
@@ -58,12 +69,15 @@ fun main() {
                     }
                 } while (category == null)
 
-
                 val task = controller.addTask(title, description, dueDate, category)
                 println("Task added with id=${task.id}")
             }
-
-            2 -> controller.getAllTasks()
+            2 -> {
+                // ANTES: controller.getAllTasks() imprimía
+                // AHORA: obtenemos la lista y la imprimimos aquí
+                val all = controller.getAllTasks()
+                printTasks(all)
+            }
             3 -> {
                 print("Enter task id: ")
                 val id = readLine()?.toIntOrNull()
@@ -78,14 +92,13 @@ fun main() {
                     }
                 }
             }
-
             4 -> {
                 println("1) Completed tasks")
                 println("2) Pending tasks")
                 print("Choose filter: ")
                 when (readLine()?.toIntOrNull()) {
-                    1 -> controller.filterTasks(true)
-                    2 -> controller.filterTasks(false)
+                    1 -> printTasks(controller.filterTasks(true))
+                    2 -> printTasks(controller.filterTasks(false))
                     else -> println("Invalid option.")
                 }
             }
@@ -95,4 +108,3 @@ fun main() {
         println()
     }
 }
-
