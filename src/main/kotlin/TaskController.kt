@@ -25,8 +25,16 @@ class TaskController {
         return true
     }
 
-    fun getAllTasks(){
-
+    fun getAllTasks() {
+        if (tasks.isEmpty()) {
+            println("No tasks available.")
+            return
+        }
+        println("=== LIST OF TASKS ===")
+        for (task in tasks) {
+            val status = if (task.isDone) "Done" else "Pending"
+            println("[${task.id}] ${task.title} - $status - ${task.category} - ${task.dueDate.formatShort()}")
+        }
     }
 
     fun filterTasks(completed: Boolean){
