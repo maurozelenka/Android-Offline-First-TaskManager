@@ -72,10 +72,15 @@ fun main() {
             3 -> {
                 print("Enter task id: ")
                 val id = readLine()?.toIntOrNull()
-                if (id != null) {
-                    controller.markTaskDone(id)
-                } else {
+                if (id == null || id <= 0) {
                     println("Invalid id.")
+                } else {
+                    val done = controller.markTaskDone(id)
+                    if (done) {
+                        println("Task $id marked as done.")
+                    } else {
+                        println("Task with id=$id not found.")
+                    }
                 }
             }
 

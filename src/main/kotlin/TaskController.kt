@@ -21,9 +21,11 @@ class TaskController {
 
 
     fun markTaskDone(id: Int): Boolean {
-
+        val task = tasks.find { it.id == id } ?: return false
+        task.isDone = true
         return true
     }
+
 
     fun getAllTasks() {
         if (tasks.isEmpty()) {
