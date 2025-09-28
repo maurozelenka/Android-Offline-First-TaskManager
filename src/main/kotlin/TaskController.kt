@@ -39,7 +39,20 @@ class TaskController {
         }
     }
 
-    fun filterTasks(completed: Boolean){
+    fun filterTasks(completed: Boolean) {
+        val filtered = tasks.filter { it.isDone == completed }
 
+        if (filtered.isEmpty()) {
+            if (completed) println("No completed tasks.")
+            else println("No pending tasks.")
+            return
+        }
+
+        println("=== ${if (completed) "COMPLETED" else "PENDING"} TASKS ===")
+        for (t in filtered) {
+            val status = if (t.isDone) "Done" else "Pending"
+            println("[${t.id}] ${t.title} - $status - ${t.category} - ${t.dueDate.formatShort()}")
+        }
     }
+
 }
