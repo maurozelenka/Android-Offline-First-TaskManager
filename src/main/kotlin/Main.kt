@@ -36,33 +36,28 @@ fun main() {
                 print("Description: ")
                 val description = readLine()?.trim().orEmpty()
 
-                lateinit var dueDate: java.time.LocalDate
-                toret = false
+                var dueDate: java.time.LocalDate? = null
                 do {
                     print("Due date (YYYY-MM-DD): ")
                     val dueDateStr = readLine()?.trim().orEmpty()
                     try {
                         dueDate = java.time.LocalDate.parse(dueDateStr)
-                        toret = true
                     } catch (e: Exception) {
                         println("Invalid date format, please try again.")
                     }
-                } while (!toret)
+                } while (dueDate == null)
 
-                lateinit var category: Category
-                toret = false
+                var category: Category? = null
                 do {
                     println("Choose category: " + Category.values().toList())
                     print("Category: ")
                     val categoryInput = readLine()?.trim()?.uppercase()
-                    val found = Category.values().find { it.name == categoryInput }
-                    if (found == null) {
+                    category = Category.values().find { it.name == categoryInput }
+                    if (category == null) {
                         println("Invalid category, please try again.")
-                    } else {
-                        category = found
-                        toret = true
                     }
-                } while (!toret)
+                } while (category == null)
+
 
                 val task = controller.addTask(title, description, dueDate, category)
                 println("Task added with id=${task.id}")
