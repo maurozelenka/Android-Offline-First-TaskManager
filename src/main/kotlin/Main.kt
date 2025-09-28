@@ -21,33 +21,48 @@ fun main() {
 
         when (option) {
             1 -> {
+                var toret = false
+                var title: String
+                do{
                 print("Title: ")
-                val title = readLine()?.trim().orEmpty()
+                title = readLine()?.trim().orEmpty()
                 if (title.isEmpty()) {
                     println("Title cannot be empty.")
-                    continue
+                }else
+                    toret = true
                 }
+                while (!toret)
 
                 print("Description: ")
                 val description = readLine()?.trim().orEmpty()
 
-                print("Due date (YYYY-MM-DD): ")
-                val dueDateStr = readLine()?.trim().orEmpty()
-                val dueDate = try {
-                    java.time.LocalDate.parse(dueDateStr)
-                } catch (e: Exception) {
-                    println("Invalid date format.")
-                    continue
-                }
+                lateinit var dueDate: java.time.LocalDate
+                toret = false
+                do {
+                    print("Due date (YYYY-MM-DD): ")
+                    val dueDateStr = readLine()?.trim().orEmpty()
+                    try {
+                        dueDate = java.time.LocalDate.parse(dueDateStr)
+                        toret = true
+                    } catch (e: Exception) {
+                        println("Invalid date format, please try again.")
+                    }
+                } while (!toret)
 
-                println("Choose category: " + Category.values().toList())
-                print("Category: ")
-                val categoryInput = readLine()?.trim()?.uppercase()
-                val category = Category.values().find { it.name == categoryInput }
-                if (category == null) {
-                    println("Invalid category.")
-                    continue
-                }
+                lateinit var category: Category
+                toret = false
+                do {
+                    println("Choose category: " + Category.values().toList())
+                    print("Category: ")
+                    val categoryInput = readLine()?.trim()?.uppercase()
+                    val found = Category.values().find { it.name == categoryInput }
+                    if (found == null) {
+                        println("Invalid category, please try again.")
+                    } else {
+                        category = found
+                        toret = true
+                    }
+                } while (!toret)
 
                 val task = controller.addTask(title, description, dueDate, category)
                 println("Task added with id=${task.id}")
