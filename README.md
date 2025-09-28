@@ -33,3 +33,4 @@ Refactor the initial CLI task manager into an **object-oriented architecture**, 
 
 > This assignment is part of the Mobile Development course at Universidad de Vigo.  
 > See the course syllabus and lab instructions for more details.
+✅ **Assignment 3 released**
