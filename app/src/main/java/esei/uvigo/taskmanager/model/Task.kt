@@ -1,4 +1,4 @@
-package org.example
+package esei.uvigo.taskmanager.model
 
 import java.time.LocalDate
 
