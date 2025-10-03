@@ -53,6 +53,26 @@ class MainActivity : AppCompatActivity() {
             updateTaskList()
         }
 
+        btnMarkDone.setOnClickListener {
+            val idText = etTaskId.text.toString().trim()
+            val id = idText.toIntOrNull()
+
+            if (id == null) {
+                etTaskId.error = "Invalid ID"
+                return@setOnClickListener
+            }
+
+            val task = tasks.find { it.id == id }
+            if (task == null) {
+                etTaskId.error = "Task not found"
+            } else {
+                task.isDone = true
+                updateTaskList()
+                etTaskId.text.clear()
+            }
+        }
+
+
     }
 
     private fun addTask(title: String) {
