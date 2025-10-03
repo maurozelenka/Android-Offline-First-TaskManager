@@ -40,7 +40,33 @@ class MainActivity : AppCompatActivity() {
         btnMarkDone = findViewById(R.id.buttonMarkDone)
 
         updateTaskList()
+
+        btnAddTask.setOnClickListener {
+            val title = etTaskTitle.text.toString().trim()
+            if (title.isEmpty()) {
+                etTaskTitle.error = "Title cannot be empty"
+                return@setOnClickListener
+            }
+
+            addTask(title)
+            etTaskTitle.text.clear()
+            updateTaskList()
+        }
+
     }
+
+    private fun addTask(title: String) {
+        val task = Task(
+            id = nextId++,
+            title = title,
+            description = "",
+            dueDate = LocalDate.now(),
+            category = esei.uvigo.taskmanager.model.Category.WORK, // valor por defecto
+            isDone = false
+        )
+        tasks.add(task)
+    }
+
     private fun updateTaskList() {
         tvTaskList.text = if (tasks.isEmpty()) {
             "No tasks yet."
