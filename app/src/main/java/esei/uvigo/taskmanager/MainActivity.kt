@@ -24,7 +24,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        //enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -54,23 +54,20 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnMarkDone.setOnClickListener {
-            val idText = etTaskId.text.toString().trim()
-            val id = idText.toIntOrNull()
-
+            val id = etTaskId.text.toString().trim().toIntOrNull()
             if (id == null) {
                 etTaskId.error = "Invalid ID"
                 return@setOnClickListener
             }
-
-            val task = tasks.find { it.id == id }
-            if (task == null) {
-                etTaskId.error = "Task not found"
-            } else {
-                task.isDone = true
-                updateTaskList()
+            if (markTaskDone(id)) {
+                etTaskId.error = null
                 etTaskId.text.clear()
+                updateTaskList()
+            } else {
+                etTaskId.error = "Task not found"
             }
         }
+
 
 
     }
@@ -81,11 +78,18 @@ class MainActivity : AppCompatActivity() {
             title = title,
             description = "",
             dueDate = LocalDate.now(),
-            category = esei.uvigo.taskmanager.model.Category.WORK, // valor por defecto
+            category = esei.uvigo.taskmanager.model.Category.WORK,
             isDone = false
         )
         tasks.add(task)
     }
+
+    private fun markTaskDone(id: Int): Boolean {
+        val task = tasks.find { it.id == id } ?: return false
+        task.isDone = true
+        return true
+    }
+
 
     private fun updateTaskList() {
         tvTaskList.text = if (tasks.isEmpty()) {
