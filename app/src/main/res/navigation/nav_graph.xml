@@ -11,4 +11,9 @@
         android:label="fragment_task_list"
         tools:layout="@layout/fragment_task_list" />
 
+    <fragment
+        android:id="@+id/taskDetailFragment"
+        android:name="esei.uvigo.taskmanager.TaskDetailFragment"
+        android:label="fragment_task_detail"
+        tools:layout="@layout/fragment_task_detail" />
 </navigation>

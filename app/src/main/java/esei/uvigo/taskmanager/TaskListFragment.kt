@@ -27,7 +27,6 @@ class TaskListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // La lógica que movimos desde MainActivity
         val dummyTasks = List(100) { i ->
             Task(
                 id = i,

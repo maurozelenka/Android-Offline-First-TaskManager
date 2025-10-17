@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+        <variable
+            name="task"
+            type="esei.uvigo.taskmanager.model.Task" />
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="16dp"
+        tools:context=".TaskDetailFragment">
+
+        <TextView
+            android:id="@+id/textViewDetailTitleLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Título:"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/textViewDetailTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@{task.title}"
+            android:textSize="18sp"
+            app:layout_constraintStart_toEndOf="@+id/textViewDetailTitleLabel"
+            app:layout_constraintTop_toTopOf="@+id/textViewDetailTitleLabel"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:text="Título de la tarea" />
+
+        <TextView
+            android:id="@+id/textViewDetailDescriptionLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Descripción:"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/textViewDetailTitle" />
+
+        <TextView
+            android:id="@+id/textViewDetailDescription"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@{task.description}"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/textViewDetailDescriptionLabel"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:text="Esta es una descripción larga de la tarea para ver cómo se ajusta el texto en el layout." />
+
+        <TextView
+            android:id="@+id/textViewDetailDueDateLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Fecha Límite:"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/textViewDetailDescription" />
+
+        <TextView
+            android:id="@+id/textViewDetailDueDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@{String.valueOf(task.dueDate)}"
+            app:layout_constraintStart_toEndOf="@+id/textViewDetailDueDateLabel"
+            app:layout_constraintTop_toTopOf="@+id/textViewDetailDueDateLabel"
+            tools:text="2025-10-18" />
+
+        <TextView
+            android:id="@+id/textViewDetailStatusLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Estado:"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/textViewDetailDueDate" />
+
+        <TextView
+            android:id="@+id/textViewDetailStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text='@{task.isDone ? "Completada ✅" : "Pendiente"}'
+            app:layout_constraintStart_toEndOf="@+id/textViewDetailStatusLabel"
+            app:layout_constraintTop_toTopOf="@+id/textViewDetailStatusLabel"
+            tools:text="Pendiente" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>
