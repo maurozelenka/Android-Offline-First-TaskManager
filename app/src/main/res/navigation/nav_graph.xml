@@ -9,11 +9,20 @@
         android:id="@+id/taskListFragment"
         android:name="esei.uvigo.taskmanager.TaskListFragment"
         android:label="fragment_task_list"
-        tools:layout="@layout/fragment_task_list" />
+        tools:layout="@layout/fragment_task_list">
+        <action
+            android:id="@+id/action_taskListFragment_to_taskDetailFragment"
+            app:destination="@id/taskDetailFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/taskDetailFragment"
         android:name="esei.uvigo.taskmanager.TaskDetailFragment"
         android:label="fragment_task_detail"
-        tools:layout="@layout/fragment_task_detail" />
+        tools:layout="@layout/fragment_task_detail">
+
+        <argument
+            android:name="selectedTask"
+            app:argType="esei.uvigo.taskmanager.model.Task" />
+    </fragment>
 </navigation>

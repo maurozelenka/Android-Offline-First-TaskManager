@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import esei.uvigo.taskmanager.databinding.FragmentTaskListBinding
 import esei.uvigo.taskmanager.model.Category
@@ -38,8 +39,13 @@ class TaskListFragment : Fragment() {
             )
         }
 
+        val taskAdapter = TaskAdapter(dummyTasks) { task ->
+            val action = TaskListFragmentDirections.actionTaskListFragmentToTaskDetailFragment(task)
+            findNavController().navigate(action)
+        }
+
         binding.recyclerViewTasks.layoutManager = LinearLayoutManager(requireContext())
-        binding.recyclerViewTasks.adapter = TaskAdapter(dummyTasks)
+        binding.recyclerViewTasks.adapter = taskAdapter
     }
 
     override fun onDestroyView() {

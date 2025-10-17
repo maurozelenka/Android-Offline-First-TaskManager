@@ -1,7 +1,10 @@
 package esei.uvigo.taskmanager.model
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
 import java.time.LocalDate
 
+@Parcelize
 data class Task(
     val id: Int,
     val title: String,
@@ -9,4 +12,4 @@ data class Task(
     val dueDate: LocalDate,
     val category: Category,
     var isDone: Boolean = false
-)
+) : Parcelable
