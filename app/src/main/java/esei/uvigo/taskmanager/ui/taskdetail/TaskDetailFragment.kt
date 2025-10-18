@@ -1,4 +1,4 @@
-package esei.uvigo.taskmanager
+package esei.uvigo.taskmanager.ui.taskdetail
 
 import android.os.Bundle
 import android.view.LayoutInflater

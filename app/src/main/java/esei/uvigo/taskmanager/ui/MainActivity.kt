@@ -1,10 +1,11 @@
-package esei.uvigo.taskmanager
+package esei.uvigo.taskmanager.ui
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupActionBarWithNavController
+import esei.uvigo.taskmanager.R
 import esei.uvigo.taskmanager.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {

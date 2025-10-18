@@ -1,10 +1,11 @@
-package esei.uvigo.taskmanager
+package esei.uvigo.taskmanager.ui.tasklist
 
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import esei.uvigo.taskmanager.R
 import esei.uvigo.taskmanager.databinding.FragmentTaskListBinding
 import esei.uvigo.taskmanager.model.Category
 import esei.uvigo.taskmanager.model.Task

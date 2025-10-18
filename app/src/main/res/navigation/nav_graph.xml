@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/taskListFragment"
-        android:name="esei.uvigo.taskmanager.TaskListFragment"
+        android:name="esei.uvigo.taskmanager.ui.tasklist.TaskListFragment"
         android:label="@string/title_task_list"
         tools:layout="@layout/fragment_task_list">
         <action
@@ -20,7 +20,7 @@
 
     <fragment
         android:id="@+id/taskDetailFragment"
-        android:name="esei.uvigo.taskmanager.TaskDetailFragment"
+        android:name="esei.uvigo.taskmanager.ui.taskdetail.TaskDetailFragment"
         android:label="@string/title_task_detail"
         tools:layout="@layout/fragment_task_detail">
         <argument
@@ -30,7 +30,7 @@
 
     <fragment
         android:id="@+id/taskFormFragment"
-        android:name="esei.uvigo.taskmanager.TaskFormFragment"
+        android:name="esei.uvigo.taskmanager.ui.taskform.TaskFormFragment"
         android:label="@string/title_task_form"
         tools:layout="@layout/fragment_task_form" />
 
