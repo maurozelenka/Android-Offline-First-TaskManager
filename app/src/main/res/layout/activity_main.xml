@@ -9,7 +9,6 @@
         android:layout_height="match_parent"
         tools:context=".ui.MainActivity">
 
-        <!-- BARRA DE HERRAMIENTAS AÑADIDA -->
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="0dp"
@@ -18,7 +17,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
-        <!-- El contenedor de fragmentos ahora empieza DEBAJO de la barra -->
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/nav_host_fragment"
             android:name="androidx.navigation.fragment.NavHostFragment"

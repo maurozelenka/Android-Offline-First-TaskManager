@@ -18,7 +18,6 @@ class TaskListFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Le decimos al sistema que este fragmento quiere añadir items al menú
         setHasOptionsMenu(true)
     }
 
@@ -53,19 +52,16 @@ class TaskListFragment : Fragment() {
         binding.recyclerViewTasks.adapter = taskAdapter
     }
 
-    // Este método infla (dibuja) nuestro menú en la barra superior
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.task_list_menu, menu)
     }
 
-    // Este método se llama cuando el usuario pulsa un botón del menú
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.action_add_task -> {
-                // Navegamos al formulario usando la nueva acción
                 val action = TaskListFragmentDirections.actionTaskListFragmentToTaskFormFragment()
                 findNavController().navigate(action)
-                true // Indicamos que hemos gestionado el evento
+                true 
             }
             else -> super.onOptionsItemSelected(item)
         }

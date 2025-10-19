@@ -20,7 +20,7 @@ class TaskAdapter(
         val task = tasks[position]
         holder.bind(task)
         holder.itemView.setOnClickListener {
-            onTaskClicked(task) //Llama al callback cuando se hace clic
+            onTaskClicked(task)
         }
     }
 
