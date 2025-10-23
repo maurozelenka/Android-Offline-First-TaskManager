@@ -7,9 +7,8 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import esei.uvigo.taskmanager.R
 import esei.uvigo.taskmanager.databinding.FragmentTaskListBinding
-import esei.uvigo.taskmanager.model.Category
-import esei.uvigo.taskmanager.model.Task
-import java.time.LocalDate
+// Importa el nuevo repositorio
+import esei.uvigo.taskmanager.model.TaskRepository
 
 class TaskListFragment : Fragment() {
 
@@ -32,18 +31,9 @@ class TaskListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val dummyTasks = List(100) { i ->
-            Task(
-                id = i,
-                title = "Tarea $i",
-                description = "Descripción de la tarea $i",
-                dueDate = LocalDate.now().plusDays(i.toLong()),
-                category = Category.WORK,
-                isDone = i % 2 == 0
-            )
-        }
+        val tasksFromRepo = TaskRepository.getAllTasks()
 
-        val taskAdapter = TaskAdapter(dummyTasks) { task ->
+        val taskAdapter = TaskAdapter(tasksFromRepo) { task ->
             val action = TaskListFragmentDirections.actionTaskListFragmentToTaskDetailFragment(task)
             findNavController().navigate(action)
         }
@@ -61,7 +51,7 @@ class TaskListFragment : Fragment() {
             R.id.action_add_task -> {
                 val action = TaskListFragmentDirections.actionTaskListFragmentToTaskFormFragment()
                 findNavController().navigate(action)
-                true 
+                true
             }
             else -> super.onOptionsItemSelected(item)
         }
