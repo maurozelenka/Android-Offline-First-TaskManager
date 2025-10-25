@@ -26,12 +26,24 @@
         <argument
             android:name="selectedTask"
             app:argType="esei.uvigo.taskmanager.model.Task" />
+
+        <action
+            android:id="@+id/action_taskDetailFragment_to_taskFormFragment"
+            app:destination="@id/taskFormFragment" />
+
     </fragment>
 
     <fragment
         android:id="@+id/taskFormFragment"
         android:name="esei.uvigo.taskmanager.ui.taskform.TaskFormFragment"
         android:label="@string/title_task_form"
-        tools:layout="@layout/fragment_task_form" />
+        tools:layout="@layout/fragment_task_form">
+
+        <argument
+            android:name="taskId"
+            app:argType="integer"
+            app:defaultValue="-1" />
+
+    </fragment>
 
 </navigation>
