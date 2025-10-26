@@ -14,6 +14,8 @@ class TaskListFragment : Fragment() {
     private var _binding: FragmentTaskListBinding? = null
     private val binding get() = _binding!!
 
+    private lateinit var taskAdapter: TaskAdapter
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setHasOptionsMenu(true)
@@ -30,15 +32,31 @@ class TaskListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        setupRecyclerView()
+        setupResultListener()
+    }
+
+    private fun setupRecyclerView() {
         val tasksFromRepo = TaskRepository.getAllTasks()
 
-        val taskAdapter = TaskAdapter(tasksFromRepo) { task ->
+        taskAdapter = TaskAdapter(tasksFromRepo) { task ->
             val action = TaskListFragmentDirections.actionTaskListFragmentToTaskDetailFragment(task)
             findNavController().navigate(action)
         }
 
         binding.recyclerViewTasks.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerViewTasks.adapter = taskAdapter
+    }
+
+    private fun setupResultListener() {
+        findNavController().currentBackStackEntry?.savedStateHandle?.getLiveData<Boolean>("taskUpdated")
+            ?.observe(viewLifecycleOwner) { taskUpdated ->
+                if (taskUpdated) {
+                    taskAdapter.tasks = TaskRepository.getAllTasks()
+                    taskAdapter.notifyDataSetChanged()
+                    findNavController().currentBackStackEntry?.savedStateHandle?.set("taskUpdated", false)
+                }
+            }
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -59,5 +77,10 @@ class TaskListFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    override fun onResume() {
+        super.onResume()
+        requireActivity().title = getString(R.string.title_task_list)
     }
 }

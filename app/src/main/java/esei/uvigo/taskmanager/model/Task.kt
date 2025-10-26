@@ -7,9 +7,10 @@ import java.time.LocalDate
 @Parcelize
 data class Task(
     val id: Int,
-    val title: String,
-    val description: String,
-    val dueDate: LocalDate,
-    val category: Category,
+    var title: String,
+    var description: String,
+    var dueDate: LocalDate,
+    var category: Category?,
+    @JvmField
     var isDone: Boolean = false
 ) : Parcelable

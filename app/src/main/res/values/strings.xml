@@ -5,4 +5,13 @@
     <string name="title_task_detail">Detalles de la Tarea</string>
     <string name="title_task_form">Nueva Tarea</string>
 
+    <string name="hint_title">Título</string>
+    <string name="hint_description">Descripción</string>
+    <string name="hint_category">Categoría</string>
+    <string name="hint_due_date">Fecha Límite (YYYY-MM-DD)</string>
+    <string name="label_completed">Completada</string>
+    <string name="label_save">Guardar</string>
+
+    <string name="title_task_edit">Editar Tarea</string>
+    <string name="action_edit">Editar</string>
 </resources>

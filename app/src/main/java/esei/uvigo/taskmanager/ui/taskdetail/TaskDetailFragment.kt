@@ -1,12 +1,13 @@
 package esei.uvigo.taskmanager.ui.taskdetail
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import esei.uvigo.taskmanager.R
 import esei.uvigo.taskmanager.databinding.FragmentTaskDetailBinding
+import esei.uvigo.taskmanager.model.TaskRepository
 
 class TaskDetailFragment : Fragment() {
 
@@ -14,6 +15,11 @@ class TaskDetailFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val args: TaskDetailFragmentArgs by navArgs()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setHasOptionsMenu(true)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -26,9 +32,36 @@ class TaskDetailFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val selectedTask = args.selectedTask
-
+        var selectedTask = args.selectedTask
         binding.task = selectedTask
+        requireActivity().title = selectedTask.title
+
+        findNavController().currentBackStackEntry?.savedStateHandle?.getLiveData<Boolean>("taskUpdated")
+            ?.observe(viewLifecycleOwner) { taskUpdated ->
+                if (taskUpdated) {
+                    selectedTask = TaskRepository.getTaskById(args.selectedTask.id)!!
+
+                    binding.task = selectedTask
+                    requireActivity().title = selectedTask.title
+
+                    findNavController().currentBackStackEntry?.savedStateHandle?.set("taskUpdated", false)
+                }
+            }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+        inflater.inflate(R.menu.task_detail_menu, menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_edit_task -> {
+                val action = TaskDetailFragmentDirections.actionTaskDetailFragmentToTaskFormFragment(args.selectedTask.id)
+                findNavController().navigate(action)
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
     override fun onDestroyView() {
