@@ -7,7 +7,7 @@ import esei.uvigo.taskmanager.databinding.ItemTaskBinding
 import esei.uvigo.taskmanager.model.Task
 
 class TaskAdapter(
-    private val tasks: List<Task>,
+    var tasks: List<Task>,
     private val onTaskClicked: (Task) -> Unit
 ) : RecyclerView.Adapter<TaskAdapter.TaskViewHolder>() {
 

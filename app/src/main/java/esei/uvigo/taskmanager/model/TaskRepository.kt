@@ -5,11 +5,11 @@ import java.time.LocalDate
 object TaskRepository {
 
     private val tasks = mutableListOf<Task>()
-    private var currentId = 1
+    private var currentId = 0
 
     init {
         tasks.addAll(
-            List(100) { i ->
+            List(20) { i ->
                 currentId++
                 Task(
                     id = currentId,
@@ -31,7 +31,10 @@ object TaskRepository {
         return tasks.find { it.id == id }
     }
 
-
+    /**
+     * Añade una tarea nueva o actualiza una que existe.
+     * Si la tarea tiene id 0, la consideramos nueva.
+     */
     fun saveTask(task: Task) {
         if (task.id == 0) {
             currentId++
