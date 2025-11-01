@@ -12,14 +12,16 @@ import esei.uvigo.taskmanager.R
 import esei.uvigo.taskmanager.databinding.FragmentTaskFormBinding
 import esei.uvigo.taskmanager.model.Category
 import esei.uvigo.taskmanager.model.Task
-import esei.uvigo.taskmanager.model.TaskRepository
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
+import androidx.fragment.app.activityViewModels
+import esei.uvigo.taskmanager.viewmodel.TaskViewModel
 
 class TaskFormFragment : Fragment() {
     private var _binding: FragmentTaskFormBinding? = null
     private val binding get() = _binding!!
 
+    private val viewModel: TaskViewModel by activityViewModels()
     private lateinit var task: Task
 
     private val args: TaskFormFragmentArgs by navArgs()

@@ -7,13 +7,15 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import esei.uvigo.taskmanager.R
 import esei.uvigo.taskmanager.databinding.FragmentTaskListBinding
-import esei.uvigo.taskmanager.model.TaskRepository
+import androidx.fragment.app.activityViewModels
+import esei.uvigo.taskmanager.viewmodel.TaskViewModel
 
 class TaskListFragment : Fragment() {
 
     private var _binding: FragmentTaskListBinding? = null
     private val binding get() = _binding!!
 
+    private val viewModel: TaskViewModel by activityViewModels()
     private lateinit var taskAdapter: TaskAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {

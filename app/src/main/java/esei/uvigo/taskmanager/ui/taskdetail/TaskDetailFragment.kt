@@ -7,13 +7,15 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import esei.uvigo.taskmanager.R
 import esei.uvigo.taskmanager.databinding.FragmentTaskDetailBinding
-import esei.uvigo.taskmanager.model.TaskRepository
+import androidx.fragment.app.activityViewModels
+import esei.uvigo.taskmanager.viewmodel.TaskViewModel
 
 class TaskDetailFragment : Fragment() {
 
     private var _binding: FragmentTaskDetailBinding? = null
     private val binding get() = _binding!!
 
+    private val viewModel: TaskViewModel by activityViewModels()
     private val args: TaskDetailFragmentArgs by navArgs()
 
     override fun onCreate(savedInstanceState: Bundle?) {
