@@ -3,11 +3,11 @@ package esei.uvigo.taskmanager.ui.taskdetail
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import esei.uvigo.taskmanager.R
 import esei.uvigo.taskmanager.databinding.FragmentTaskDetailBinding
-import androidx.fragment.app.activityViewModels
 import esei.uvigo.taskmanager.viewmodel.TaskViewModel
 
 class TaskDetailFragment : Fragment() {
@@ -16,6 +16,7 @@ class TaskDetailFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: TaskViewModel by activityViewModels()
+
     private val args: TaskDetailFragmentArgs by navArgs()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,22 +34,17 @@ class TaskDetailFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        viewModel.tasks.observe(viewLifecycleOwner) { taskList ->
+            val currentTask = taskList.find { it.id == args.selectedTask.id }
 
-        var selectedTask = args.selectedTask
-        binding.task = selectedTask
-        requireActivity().title = selectedTask.title
-
-        findNavController().currentBackStackEntry?.savedStateHandle?.getLiveData<Boolean>("taskUpdated")
-            ?.observe(viewLifecycleOwner) { taskUpdated ->
-                if (taskUpdated) {
-                    selectedTask = TaskRepository.getTaskById(args.selectedTask.id)!!
-
-                    binding.task = selectedTask
-                    requireActivity().title = selectedTask.title
-
-                    findNavController().currentBackStackEntry?.savedStateHandle?.set("taskUpdated", false)
-                }
+            if (currentTask == null) {
+                findNavController().popBackStack()
+            } else {
+                binding.task = currentTask
+                requireActivity().title = currentTask.title
             }
+        }
+
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -60,6 +56,10 @@ class TaskDetailFragment : Fragment() {
             R.id.action_edit_task -> {
                 val action = TaskDetailFragmentDirections.actionTaskDetailFragmentToTaskFormFragment(args.selectedTask.id)
                 findNavController().navigate(action)
+                true
+            }
+            R.id.action_delete_task -> {
+                viewModel.deleteTask(args.selectedTask.id)
                 true
             }
             else -> super.onOptionsItemSelected(item)

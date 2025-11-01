@@ -14,4 +14,6 @@
 
     <string name="title_task_edit">Editar Tarea</string>
     <string name="action_edit">Editar</string>
+
+    <string name="action_delete">Eliminar</string>
 </resources>
