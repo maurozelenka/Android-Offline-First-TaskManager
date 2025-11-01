@@ -3,11 +3,11 @@ package esei.uvigo.taskmanager.ui.tasklist
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import esei.uvigo.taskmanager.R
 import esei.uvigo.taskmanager.databinding.FragmentTaskListBinding
-import androidx.fragment.app.activityViewModels
 import esei.uvigo.taskmanager.viewmodel.TaskViewModel
 
 class TaskListFragment : Fragment() {
@@ -16,6 +16,7 @@ class TaskListFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: TaskViewModel by activityViewModels()
+
     private lateinit var taskAdapter: TaskAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,30 +36,20 @@ class TaskListFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupRecyclerView()
-        setupResultListener()
+
+        viewModel.tasks.observe(viewLifecycleOwner) { taskList ->
+            taskAdapter.submitList(taskList)
+        }
     }
 
     private fun setupRecyclerView() {
-        val tasksFromRepo = TaskRepository.getAllTasks()
-
-        taskAdapter = TaskAdapter(tasksFromRepo) { task ->
+        taskAdapter = TaskAdapter { task ->
             val action = TaskListFragmentDirections.actionTaskListFragmentToTaskDetailFragment(task)
             findNavController().navigate(action)
         }
 
         binding.recyclerViewTasks.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerViewTasks.adapter = taskAdapter
-    }
-
-    private fun setupResultListener() {
-        findNavController().currentBackStackEntry?.savedStateHandle?.getLiveData<Boolean>("taskUpdated")
-            ?.observe(viewLifecycleOwner) { taskUpdated ->
-                if (taskUpdated) {
-                    taskAdapter.tasks = TaskRepository.getAllTasks()
-                    taskAdapter.notifyDataSetChanged()
-                    findNavController().currentBackStackEntry?.savedStateHandle?.set("taskUpdated", false)
-                }
-            }
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
