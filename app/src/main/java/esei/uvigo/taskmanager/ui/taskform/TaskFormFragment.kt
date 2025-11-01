@@ -6,22 +6,23 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels 
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import esei.uvigo.taskmanager.R
 import esei.uvigo.taskmanager.databinding.FragmentTaskFormBinding
 import esei.uvigo.taskmanager.model.Category
 import esei.uvigo.taskmanager.model.Task
+import esei.uvigo.taskmanager.viewmodel.TaskViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
-import androidx.fragment.app.activityViewModels
-import esei.uvigo.taskmanager.viewmodel.TaskViewModel
 
 class TaskFormFragment : Fragment() {
     private var _binding: FragmentTaskFormBinding? = null
     private val binding get() = _binding!!
 
     private val viewModel: TaskViewModel by activityViewModels()
+
     private lateinit var task: Task
 
     private val args: TaskFormFragmentArgs by navArgs()
@@ -48,7 +49,7 @@ class TaskFormFragment : Fragment() {
                 isDone = false
             )
         } else {
-            task = TaskRepository.getTaskById(taskId)!!.copy()
+            task = viewModel.getTaskById(taskId)!!.copy()
         }
 
         binding.task = task
@@ -102,13 +103,16 @@ class TaskFormFragment : Fragment() {
                 binding.textInputLayoutDueDate.error = null
             } catch (e: DateTimeParseException) {
                 binding.textInputLayoutDueDate.error = "Formato inválido (YYYY-MM-DD)"
-                esFormularioValido = false // Marcamos que algo ha fallado
+                esFormularioValido = false
             }
 
             if (esFormularioValido) {
-                TaskRepository.saveTask(task)
+                if (task.id == 0) {
+                    viewModel.addTask(task)
+                } else {
+                    viewModel.updateTask(task)
+                }
 
-                findNavController().previousBackStackEntry?.savedStateHandle?.set("taskUpdated", true)
                 findNavController().popBackStack()
             }
         }
