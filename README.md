@@ -49,4 +49,4 @@ Transition the app's architecture from fragment-local logic and manual state man
 > This assignment is part of the Mobile Development course at Universidad de Vigo.  
 > See the course syllabus and lab instructions for more details.
 
-✅ **Assignment 8 released**
+✅ **Assignment 8 released**  
