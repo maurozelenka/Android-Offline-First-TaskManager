@@ -15,7 +15,7 @@ class Converters {
     fun dateToTimestamp(date: LocalDate?): String? {
         return date?.toString()
     }
-    
+
     @TypeConverter
     fun fromCategoryName(value: String?): Category? {
         return value?.let { Category.valueOf(it) }
