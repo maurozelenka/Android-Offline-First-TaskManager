@@ -1,52 +1,50 @@
-# 📱 Mobile Task Manager – Assignment 8
+# 📱 Mobile Task Manager – Assignment 9
 
-This repository contains the implementation for **Assignment 8** of the Task Manager App project.
+This repository contains the implementation for **Assignment 9** of the Task Manager App project.
 
 ## 🎯 Assignment Goal
 
-Transition the app's architecture from fragment-local logic and manual state management (using TaskRepository and SavedStateHandle) to a centralized, reactive MVVM pattern. A shared TaskViewModel now manages all task data as LiveData<List>, enabling automatic and efficient UI updates across all fragments.
+Transition the app's architecture from an in-memory ViewModel to a robust, persistent data layer using Room. This assignment refactors the app to delegate all state management to the database, which now acts as the Single Source of Truth (SSOT). Kotlin Coroutines are integrated to ensure all database operations are asynchronous, keeping the UI responsive.
 
 ## ✅ Implemented Features
 
-**`TaskViewModel.kt` (New - Single Source of Truth):**
-- Replaces the TaskRepository singleton as the center of all data logic.
-- It is "scoped" to the Activity (using by activityViewModels()) to be shared by all fragments.
-- Maintains the task list internally as MutableLiveData<List> and exposes it publicly as LiveData<List>.
-- Includes all business logic methods: addTask, updateTask, deleteTask, markTaskDone, and getTaskById.
+**`Task.kt` (Entity):**
+ - The data class is now annotated with @Entity(tableName = "tasks") to define it as a Room database table.
+ - The id field is marked with @PrimaryKey(autoGenerate = true) to let Room handle unique ID generation.
 
-**`TaskListFragment.kt` (Refactored for LiveData):**
-- All references to TaskRepository and the manual SavedStateHandle listener have been removed.
-- Now gets the shared TaskViewModel instance.
-- Subscribes to viewModel.tasks.observe(viewLifecycleOwner) and submits the new list to the adapter using submitList(). The UI is now fully reactive.
+**`persistence/ Package` (New Data Layer):**
+ - Converters.kt: Created to allow Room to store complex types (LocalDate and Category) by converting them to and from primitive types (Strings) that Room understands.
+ - TaskDao.kt: The Data Access Object interface.
+ - getAllTasks() now returns LiveData<List<Task>>, allowing the UI to observe changes directly from the database.
+ - All write/read operations (insert, update, delete, getTaskById) are marked as suspend fun to be used with coroutines, ensuring they run off the main thread .
 
-**`TaskAdapter.kt` (Upgraded):**
-- Refactored from a basic RecyclerView.Adapter to a ListAdapter.
-- Implements a DiffUtil.ItemCallback to automatically calculate list differences, providing efficient updates and animations.
+**`TaskDatabase.kt`: The abstract database class.**
+ - Registers the Task entity and the Converters.
+ - Implements a Singleton pattern (getInstance) to ensure only one instance of the database exists in the app .
 
-**`TaskFormFragment.kt` (Refactored for ViewModel):**
-- Now uses viewModel.getTaskById(id) to load the task in "Edit" mode.
-- On save, it calls viewModel.addTask(...) or viewModel.updateTask(...) depending on the task's id.
-- All manual result-passing logic (SavedStateHandle.set(...)) has been removed.
+**`TaskViewModel.kt` (Refactored):**
+ - Now inherits from AndroidViewModel to gain access to the Application context (needed to initialize the database).
+ - No longer holds state: All internal MutableLiveData and in-memory lists are removed. The ViewModel is now a delegate, not a data source.
+ - val tasks is now a simple public property that points directly to dao.getAllTasks().
+ - All write methods (addTask, updateTask, deleteTask) use viewModelScope.launch to call the suspend DAO functions asynchronously.
+ - getTaskById is now a suspend fun itself to reflect its asynchronous nature.
 
-**`TaskDetailFragment.kt` (Refactored for ViewModel & Delete):**
-- Now observes viewModel.tasks to find the task it is displaying. This ensures data is always synchronized (e.g., after an edit).
-- Delete Functionality: A "Delete" button has been added to the menu. It calls viewModel.deleteTask(id).
-- Reactive Deletion: The tasks observer now handles the case where the task becomes null (after being deleted), triggering a popBackStack() to return to the list.
+**`TaskFormFragment.kt` (Refactored):**
 
-**`TaskRepository.kt` (Removed):**
-- This singleton object has been deleted. Its responsibilities (in-memory data storage and business logic) have been fully migrated to the new TaskViewModel.
+ - To load a task for "Edit" mode, it now calls the suspend function viewModel.getTaskById(id) from within a viewLifecycleOwner.lifecycleScope.launch block. This ensures the data is fetched asynchronously without blocking the UI.
 
 ## 🚧 Known Issues 
 
-- Tasks are not persisted (lost when program exits). 
+- Data is only persisted locally on the device. It is not synchronized across multiple devices or backed up remotely.
 
 ## 📝 Notes
 
-- The focus of this assignment was to refactor the application to a reactive MVVM architecture.
-- All manual fragment-to-fragment communication (like SavedStateHandle) has been replaced by the Shared ViewModel pattern.
-- The ViewModel now acts as the Single Source of Truth (SSOT) for the entire UI layer.
+- The Room Database is now the Single Source of Truth (SSOT) for the application.
+- The ViewModel acts as an intermediary, processing UI events (like a button click) and translating them into database commands via coroutines.
+- The UI (TaskListFragment, TaskDetailFragment) observes LiveData from Room, making the entire data flow reactive from the database to the screen.
+- All disk I/O (database operations) are performed off the main thread using coroutines (viewModelScope and lifecycleScope), fulfilling the "Asynchronous programming" requirement from the class slides.
 
 > This assignment is part of the Mobile Development course at Universidad de Vigo.  
 > See the course syllabus and lab instructions for more details.
 
-✅ **Assignment 8 released**  
+✅ **Assignment 9 released**  
