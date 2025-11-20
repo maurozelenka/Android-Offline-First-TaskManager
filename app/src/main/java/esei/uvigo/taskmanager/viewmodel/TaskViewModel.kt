@@ -3,21 +3,37 @@ package esei.uvigo.taskmanager.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import esei.uvigo.taskmanager.model.Task
 import esei.uvigo.taskmanager.persistence.TaskDao
 import esei.uvigo.taskmanager.persistence.TaskDatabase
+import esei.uvigo.taskmanager.ui.tasklist.TaskListItem
 import kotlinx.coroutines.launch
 
 class TaskViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val dao: TaskDao
-    val tasks: LiveData<List<Task>>
+    private val dao: TaskDao = TaskDatabase.getInstance(application).taskDao()
 
-    init {
-        val db = TaskDatabase.getInstance(application)
-        dao = db.taskDao()
-        tasks = dao.getAllTasks()
+    val tasks: LiveData<List<Task>> = dao.getAllTasks()
+
+    val taskListItems: LiveData<List<TaskListItem>> = tasks.map { list ->
+        if (list.isNullOrEmpty()) {
+            emptyList()
+        } else {
+            list
+                .filter { it.category != null } // Filtramos nulos por seguridad
+                .sortedWith(
+                    compareBy<Task> { it.category!!.name }
+                        .thenBy { it.dueDate }
+                )
+                .groupBy { it.category!! }
+                .flatMap { (category, categoryTasks) ->
+                    // Por cada grupo: Cabecera + Tareas
+                    listOf(TaskListItem.Header(category)) +
+                            categoryTasks.map { TaskListItem.TaskItem(it) }
+                }
+        }
     }
 
     suspend fun getTaskById(id: Int): Task? {
