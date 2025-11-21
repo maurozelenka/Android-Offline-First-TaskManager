@@ -37,8 +37,8 @@ class TaskListFragment : Fragment() {
 
         setupRecyclerView()
 
-        viewModel.tasks.observe(viewLifecycleOwner) { taskList ->
-            taskAdapter.submitList(taskList)
+        viewModel.taskListItems.observe(viewLifecycleOwner) { taskListItems ->
+            taskAdapter.submitList(taskListItems)
         }
     }
 
