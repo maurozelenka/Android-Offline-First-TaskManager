@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import esei.uvigo.taskmanager.R
 import esei.uvigo.taskmanager.databinding.FragmentTaskListBinding
 import esei.uvigo.taskmanager.viewmodel.TaskViewModel
+import java.util.*
 
 class TaskListFragment : Fragment() {
 
@@ -61,7 +62,7 @@ class TaskListFragment : Fragment() {
 
     private fun setupSwipeGestures() {
         val itemTouchHelperCallback = object : ItemTouchHelper.SimpleCallback(
-            0,
+            ItemTouchHelper.UP or ItemTouchHelper.DOWN,
             ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
         ) {
             override fun getMovementFlags(
@@ -74,19 +75,12 @@ class TaskListFragment : Fragment() {
                 val item = taskAdapter.currentList.getOrNull(position)
 
                 return when {
-                    // 1. Cabeceras: BLOQUEADAS (Ni borrar ni completar)
                     item is TaskListItem.Header -> 0
 
-                    // 2. Tareas: Lógica dependiente del estado
                     item is TaskListItem.TaskItem -> {
-                        if (item.task.isDone) {
-                            // Si YA ESTÁ HECHA: Solo permitimos Swipe Izquierda (Borrar).
-                            // Bloqueamos Swipe Derecha (Completar) porque no tiene sentido.
-                            makeMovementFlags(0, ItemTouchHelper.LEFT)
-                        } else {
-                            // Si ESTÁ PENDIENTE: Permitimos ambos lados.
-                            makeMovementFlags(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT)
-                        }
+                        val dragFlags = ItemTouchHelper.UP or ItemTouchHelper.DOWN
+                        val swipeFlags = if (item.task.isDone) ItemTouchHelper.LEFT else ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
+                        makeMovementFlags(dragFlags, swipeFlags)
                     }
                     else -> 0
                 }
@@ -97,6 +91,21 @@ class TaskListFragment : Fragment() {
                 viewHolder: RecyclerView.ViewHolder,
                 target: RecyclerView.ViewHolder
             ): Boolean {
+                val fromPosition = viewHolder.bindingAdapterPosition
+                val toPosition = target.bindingAdapterPosition
+                val fromItem = taskAdapter.currentList.getOrNull(fromPosition)
+                val toItem = taskAdapter.currentList.getOrNull(toPosition)
+
+                if (fromItem is TaskListItem.TaskItem && toItem is TaskListItem.TaskItem) {
+                    val fromCategory = fromItem.task.category
+                    val toCategory = toItem.task.category
+
+                    if (fromCategory == toCategory) {
+                        taskAdapter.notifyItemMoved(fromPosition, toPosition)
+                        return true
+                    }
+                }
+
                 return false
             }
 
@@ -125,39 +134,40 @@ class TaskListFragment : Fragment() {
                 val icon: Drawable?
                 val background: ColorDrawable
 
-                // Lógica visual (colores e iconos)
-                if (dX > 0) { // Derecha -> Verde (Completar)
-                    background = ColorDrawable(Color.parseColor("#388E3C"))
-                    icon = ContextCompat.getDrawable(requireContext(), android.R.drawable.checkbox_on_background)
-                } else { // Izquierda -> Rojo (Borrar)
-                    background = ColorDrawable(Color.parseColor("#B3261E"))
-                    icon = ContextCompat.getDrawable(requireContext(), android.R.drawable.ic_menu_delete)
-                }
-
-                if (dX > 0) {
-                    background.setBounds(itemView.left, itemView.top, itemView.left + dX.toInt(), itemView.bottom)
-                } else if (dX < 0) {
-                    background.setBounds(itemView.right + dX.toInt(), itemView.top, itemView.right, itemView.bottom)
-                } else {
-                    background.setBounds(0, 0, 0, 0)
-                }
-                background.draw(c)
-
-                icon?.let {
-                    val iconMargin = (itemView.height - it.intrinsicHeight) / 2
-                    val iconTop = itemView.top + (itemView.height - it.intrinsicHeight) / 2
-                    val iconBottom = iconTop + it.intrinsicHeight
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE) {
+                    if (dX > 0) {
+                        background = ColorDrawable(Color.parseColor("#388E3C"))
+                        icon = ContextCompat.getDrawable(requireContext(), android.R.drawable.checkbox_on_background)
+                    } else {
+                        background = ColorDrawable(Color.parseColor("#B3261E"))
+                        icon = ContextCompat.getDrawable(requireContext(), android.R.drawable.ic_menu_delete)
+                    }
 
                     if (dX > 0) {
-                        val iconLeft = itemView.left + iconMargin
-                        val iconRight = itemView.left + iconMargin + it.intrinsicWidth
-                        it.setBounds(iconLeft, iconTop, iconRight, iconBottom)
+                        background.setBounds(itemView.left, itemView.top, itemView.left + dX.toInt(), itemView.bottom)
                     } else if (dX < 0) {
-                        val iconRight = itemView.right - iconMargin
-                        val iconLeft = itemView.right - iconMargin - it.intrinsicWidth
-                        it.setBounds(iconLeft, iconTop, iconRight, iconBottom)
+                        background.setBounds(itemView.right + dX.toInt(), itemView.top, itemView.right, itemView.bottom)
+                    } else {
+                        background.setBounds(0, 0, 0, 0)
                     }
-                    if (dX != 0f) it.draw(c)
+                    background.draw(c)
+
+                    icon?.let {
+                        val iconMargin = (itemView.height - it.intrinsicHeight) / 2
+                        val iconTop = itemView.top + (itemView.height - it.intrinsicHeight) / 2
+                        val iconBottom = iconTop + it.intrinsicHeight
+
+                        if (dX > 0) {
+                            val iconLeft = itemView.left + iconMargin
+                            val iconRight = itemView.left + iconMargin + it.intrinsicWidth
+                            it.setBounds(iconLeft, iconTop, iconRight, iconBottom)
+                        } else if (dX < 0) {
+                            val iconRight = itemView.right - iconMargin
+                            val iconLeft = itemView.right - iconMargin - it.intrinsicWidth
+                            it.setBounds(iconLeft, iconTop, iconRight, iconBottom)
+                        }
+                        if (dX != 0f) it.draw(c)
+                    }
                 }
 
                 super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
