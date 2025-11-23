@@ -1,50 +1,52 @@
-# 📱 Mobile Task Manager – Assignment 9
+# 📱 Mobile Task Manager – Assignment 10
 
-This repository contains the implementation for **Assignment 9** of the Task Manager App project.
+This repository contains the implementation for **Assignment 10** of the Task Manager App project.
 
 ## 🎯 Assignment Goal
 
-Transition the app's architecture from an in-memory ViewModel to a robust, persistent data layer using Room. This assignment refactors the app to delegate all state management to the database, which now acts as the Single Source of Truth (SSOT). Kotlin Coroutines are integrated to ensure all database operations are asynchronous, keeping the UI responsive.
+Enhance the user experience by introducing a rich, interactive UI. This assignment focuses on grouping tasks by category using section headers, implementing gesture-based actions (swipe-to-delete, swipe-to-complete, drag-and-drop), and applying conditional styling. The architecture evolves to handle heterogeneous data types within a single RecyclerView while maintaining clean MVVM separation.
 
 ## ✅ Implemented Features
 
-**`Task.kt` (Entity):**
- - The data class is now annotated with @Entity(tableName = "tasks") to define it as a Room database table.
- - The id field is marked with @PrimaryKey(autoGenerate = true) to let Room handle unique ID generation.
+**`TaskListItem.kt` (Heterogeneous Data Model):**
+- Introduced a Sealed Class TaskListItem to represent two distinct types of list entries:
+- Header: Represents a category title (e.g., "WORK").
+- TaskItem: Wraps the actual Task object.
 
-**`persistence/ Package` (New Data Layer):**
- - Converters.kt: Created to allow Room to store complex types (LocalDate and Category) by converting them to and from primitive types (Strings) that Room understands.
- - TaskDao.kt: The Data Access Object interface.
- - getAllTasks() now returns LiveData<List<Task>>, allowing the UI to observe changes directly from the database.
- - All write/read operations (insert, update, delete, getTaskById) are marked as suspend fun to be used with coroutines, ensuring they run off the main thread .
+**`TaskViewModel.kt` (Data Transformation):**
+- Implements a reactive data transformation pipeline.
+- Uses LiveData.map (replacing the deprecated Transformations.map) to observe the raw List<Task> from Room.
+- Automatically sorts tasks, groups them by category, and inserts Header items into the stream, exposing a LiveData<List<TaskListItem>> to the UI.
 
-**`TaskDatabase.kt`: The abstract database class.**
- - Registers the Task entity and the Converters.
- - Implements a Singleton pattern (getInstance) to ensure only one instance of the database exists in the app .
+**`TaskAdapter.kt`(Advanced RecyclerView):**
+- Refactored to inherit from ListAdapter<TaskListItem, ViewHolder> for efficient diffing.
+- Implements getItemViewType() to render different layouts for headers (item_header.xml) and tasks (item_task.xml).
+- Manages two distinct ViewHolders: HeaderViewHolder (static text) and TaskViewHolder (interactive task card).
 
-**`TaskViewModel.kt` (Refactored):**
- - Now inherits from AndroidViewModel to gain access to the Application context (needed to initialize the database).
- - No longer holds state: All internal MutableLiveData and in-memory lists are removed. The ViewModel is now a delegate, not a data source.
- - val tasks is now a simple public property that points directly to dao.getAllTasks().
- - All write methods (addTask, updateTask, deleteTask) use viewModelScope.launch to call the suspend DAO functions asynchronously.
- - getTaskById is now a suspend fun itself to reflect its asynchronous nature.
+**Interactive Gestures (ItemTouchHelper in TaskListFragment):**
+- Swipe Left ⬅️: Deletes the task (calls viewModel.deleteTask).
+- Swipe Right ➡️: Marks the task as completed (calls viewModel.markTaskDone).
+- Drag & Drop ⇅: Allows reordering tasks visually.
+- Smart Rules:
+  - Headers are locked: Neither swiping nor dragging is allowed on category headers.
+  - Conditional Swipe: If a task is already completed, the "Swipe Right" action is disabled to prevent redundant updates.
+  - Restricted Reorder: Tasks can only be dragged within their own category group.
 
-**`TaskFormFragment.kt` (Refactored):**
-
- - To load a task for "Edit" mode, it now calls the suspend function viewModel.getTaskById(id) from within a viewLifecycleOwner.lifecycleScope.launch block. This ensures the data is fetched asynchronously without blocking the UI.
+**Visual Polish & Styling:**
+- Dynamic Backgrounds: Implemented onChildDraw to paint a Red background (with trash icon) when swiping left and a Green background (with check icon) when swiping right.
+- Conditional Formatting: Completed tasks display their title and date in a dimmed gray color (@color/text_dim) using Data Binding expressions in XML.
 
 ## 🚧 Known Issues 
 
-- Data is only persisted locally on the device. It is not synchronized across multiple devices or backed up remotely.
+- Transient Reordering: The drag-and-drop reordering is purely visual and currently not persisted in the Room database. The original sort order (Category + Date) restores upon app restart.
 
 ## 📝 Notes
 
-- The Room Database is now the Single Source of Truth (SSOT) for the application.
-- The ViewModel acts as an intermediary, processing UI events (like a button click) and translating them into database commands via coroutines.
-- The UI (TaskListFragment, TaskDetailFragment) observes LiveData from Room, making the entire data flow reactive from the database to the screen.
-- All disk I/O (database operations) are performed off the main thread using coroutines (viewModelScope and lifecycleScope), fulfilling the "Asynchronous programming" requirement from the class slides.
+- The ViewModel remains the Single Source of Truth for the list structure; the Fragment simply observes and submits the pre-calculated list.
+- ListAdapter with DiffUtil ensures that list updates (like deleting a task) are animated smoothly.
+- The implementation strictly separates concerns: The Adapter handles how items look, the Fragment handles gestures, and the ViewModel handles data logic.
 
 > This assignment is part of the Mobile Development course at Universidad de Vigo.  
 > See the course syllabus and lab instructions for more details.
 
-✅ **Assignment 9 released**  
+✅ **Assignment 10 released**  
