@@ -1,52 +1,69 @@
-# 📱 Mobile Task Manager – Assignment 10
+# 📱 Mobile Task Manager – Assignment 11: Networking & REST API
 
-This repository contains the implementation for **Assignment 10** of the Task Manager App project.
+This repository contains the implementation for **Assignment 11** of the Task Manager App project.
 
 ## 🎯 Assignment Goal
 
-Enhance the user experience by introducing a rich, interactive UI. This assignment focuses on grouping tasks by category using section headers, implementing gesture-based actions (swipe-to-delete, swipe-to-complete, drag-and-drop), and applying conditional styling. The architecture evolves to handle heterogeneous data types within a single RecyclerView while maintaining clean MVVM separation.
+The primary objective of this assignment is to replace the local **Room database** persistence layer with a remote **REST API** integration. The app now communicates with a cloud backend to perform CRUD operations asynchronously using **Retrofit** and **Moshi**. Additionally, the UI has been polished with a new theming system (Light/Dark mode) and a refactored adapter for stable interactions.
 
-## ✅ Implemented Features
+## 🚀 New Features & Changes
 
-**`TaskListItem.kt` (Heterogeneous Data Model):**
-- Introduced a Sealed Class TaskListItem to represent two distinct types of list entries:
-- Header: Represents a category title (e.g., "WORK").
-- TaskItem: Wraps the actual Task object.
+### 🌐 Networking & Data Layer
+* **Retrofit + Moshi Integration:**
+    * Replaced `TaskDao` with `TaskApiService` interface defining HTTP methods (`GET`, `POST`, `PUT`, `DELETE`).
+    * Implemented `RetrofitClient` as a singleton to manage the API connection.
+    * Added a custom `LocalDateAdapter` to handle serialization/deserialization of Java `LocalDate` objects to JSON strings.
+* **Cloud-Backed Persistence:**
+    * Tasks are now stored remotely on **CrudCrud** (REST API).
+    * App logic adapted to handle `String` IDs (MongoDB style `_id`) instead of auto-generated Integers.
+    * Room database dependencies and code have been disabled/commented out in favor of network calls.
 
-**`TaskViewModel.kt` (Data Transformation):**
-- Implements a reactive data transformation pipeline.
-- Uses LiveData.map (replacing the deprecated Transformations.map) to observe the raw List<Task> from Room.
-- Automatically sorts tasks, groups them by category, and inserts Header items into the stream, exposing a LiveData<List<TaskListItem>> to the UI.
+### 🎨 UI/UX Improvements
+* **Blue Theme (Light & Dark Mode):**
+    * Implemented a professional blue color palette.
+    * Fully compatible with system-wide Dark Mode (colors adapt to pastel tones to reduce eye strain).
+    * Improved text visibility on task items using `?attr/colorOnSurface`.
+* **Visual Logic:**
+    * Tasks marked as "Done" now decrease their opacity (50% alpha) instead of just changing color, improving readability in both themes.
+    * Data Binding fixed to correctly handle boolean properties (`task.done`).
 
-**`TaskAdapter.kt`(Advanced RecyclerView):**
-- Refactored to inherit from ListAdapter<TaskListItem, ViewHolder> for efficient diffing.
-- Implements getItemViewType() to render different layouts for headers (item_header.xml) and tasks (item_task.xml).
-- Manages two distinct ViewHolders: HeaderViewHolder (static text) and TaskViewHolder (interactive task card).
+### ⚡ Advanced RecyclerView Adapter
+* **Refactored `TaskAdapter`:**
+    * Switched from `ListAdapter` to `RecyclerView.Adapter` to gain full control over the list state.
+    * Enabled `setHasStableIds(true)` to fix visual glitches and item duplication during drag-and-drop actions.
+    * **Restricted Drag & Drop:** Logic implemented to ensure tasks can strictly be moved *only* within their own category.
 
-**Interactive Gestures (ItemTouchHelper in TaskListFragment):**
-- Swipe Left ⬅️: Deletes the task (calls viewModel.deleteTask).
-- Swipe Right ➡️: Marks the task as completed (calls viewModel.markTaskDone).
-- Drag & Drop ⇅: Allows reordering tasks visually.
-- Smart Rules:
-  - Headers are locked: Neither swiping nor dragging is allowed on category headers.
-  - Conditional Swipe: If a task is already completed, the "Swipe Right" action is disabled to prevent redundant updates.
-  - Restricted Reorder: Tasks can only be dragged within their own category group.
+## 🛠 Technical Implementation Details
 
-**Visual Polish & Styling:**
-- Dynamic Backgrounds: Implemented onChildDraw to paint a Red background (with trash icon) when swiping left and a Green background (with check icon) when swiping right.
-- Conditional Formatting: Completed tasks display their title and date in a dimmed gray color (@color/text_dim) using Data Binding expressions in XML.
+**`TaskViewModel.kt` (Asynchronous Logic):**
+* Now uses Kotlin **Coroutines** (`viewModelScope.launch`) to perform network operations off the main thread.
+* Handles API errors gracefully (logs errors without crashing the app).
+* Manages the `_id` assignment from the server response upon task creation.
 
-## 🚧 Known Issues 
+**`RetrofitClient.kt`:**
+* Configured with `MoshiConverterFactory`.
+* **Important:** Points to a specific CrudCrud endpoint (Key expires every 24h).
 
-- Transient Reordering: The drag-and-drop reordering is purely visual and currently not persisted in the Room database. The original sort order (Category + Date) restores upon app restart.
+**`TaskListFragment.kt`:**
+* Updated Swipe gestures to call API endpoints:
+    * **Swipe Left:** Calls `DELETE /tasks/{id}`.
+    * **Swipe Right:** Calls `PUT /tasks/{id}` to update status.
+* **Clean Reordering:** The `onMove` logic updates the in-memory list instantly to prevent "ghost items" or scrolling bugs, although the order is not persisted in the API (API limitation).
 
-## 📝 Notes
+## 🚧 Limitations
 
-- The ViewModel remains the Single Source of Truth for the list structure; the Fragment simply observes and submits the pre-calculated list.
-- ListAdapter with DiffUtil ensures that list updates (like deleting a task) are animated smoothly.
-- The implementation strictly separates concerns: The Adapter handles how items look, the Fragment handles gestures, and the ViewModel handles data logic.
+* **API Key Expiration:** The backend utilizes [CrudCrud](https://crudcrud.com), a free API service. **Endpoints expire after 24 hours.** To run the app, you may need to generate a new URL and update `RetrofitClient.kt`.
+* **Order Persistence:** While Drag & Drop works perfectly in the UI, the custom order is **not saved** to the server because the basic API does not support a `position` field or batch reordering. The list resets to default sorting (Category + Date) on reload.
+
+## 📦 Libraries Used
+
+* **Retrofit 2:** Type-safe HTTP client.
+* **Moshi:** JSON parsing library for Kotlin.
+* **Navigation Component:** For fragment management.
+* **ViewModel & LiveData:** For MVVM architecture.
+
 
 > This assignment is part of the Mobile Development course at Universidad de Vigo.  
 > See the course syllabus and lab instructions for more details.
 
-✅ **Assignment 10 released**  
+✅ **Assignment 11 released**  
