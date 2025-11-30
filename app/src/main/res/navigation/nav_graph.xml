@@ -40,8 +40,9 @@
 
         <argument
             android:name="taskId"
-            app:argType="integer"
-            android:defaultValue="-1" />
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
     </fragment>
 
 </navigation>

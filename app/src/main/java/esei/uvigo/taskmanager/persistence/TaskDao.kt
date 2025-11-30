@@ -12,6 +12,7 @@ import esei.uvigo.taskmanager.model.Task
 /**
  * Define como interactuamos con la base de datos.
  */
+/*
 @Dao
 interface TaskDao {
 
@@ -37,3 +38,4 @@ interface TaskDao {
     @Delete
     suspend fun delete(task: Task)
 }
+*/

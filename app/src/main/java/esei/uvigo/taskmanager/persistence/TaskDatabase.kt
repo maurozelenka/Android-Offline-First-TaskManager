@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import esei.uvigo.taskmanager.model.Task
 
-
+/*
 @Database(
     entities = [Task::class],
     version = 1,
@@ -37,3 +37,4 @@ abstract class TaskDatabase : RoomDatabase() {
         }
     }
 }
+ */
