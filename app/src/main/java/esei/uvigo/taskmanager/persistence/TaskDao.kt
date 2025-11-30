@@ -16,7 +16,7 @@ import esei.uvigo.taskmanager.model.Task
 interface TaskDao {
 
 
-    @Query("SELECT * FROM tasks ORDER BY dueDate ASC")
+    @Query("SELECT * FROM tasks ORDER BY category, position ASC") 
     fun getAllTasks(): LiveData<List<Task>>
 
     @Query("SELECT * FROM tasks WHERE id = :id")
@@ -29,6 +29,9 @@ interface TaskDao {
 
     @Update
     suspend fun update(task: Task)
+
+    @Update(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun updatePositions(tasks: List<Task>)
 
 
     @Delete

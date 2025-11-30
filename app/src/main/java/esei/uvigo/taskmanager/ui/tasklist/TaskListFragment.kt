@@ -26,6 +26,7 @@ class TaskListFragment : Fragment() {
     private val viewModel: TaskViewModel by activityViewModels()
     private lateinit var taskAdapter: TaskAdapter
 
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setHasOptionsMenu(true)
@@ -93,15 +94,35 @@ class TaskListFragment : Fragment() {
             ): Boolean {
                 val fromPosition = viewHolder.bindingAdapterPosition
                 val toPosition = target.bindingAdapterPosition
-                val fromItem = taskAdapter.currentList.getOrNull(fromPosition)
-                val toItem = taskAdapter.currentList.getOrNull(toPosition)
+                val currentList = taskAdapter.currentList
+                val fromItem = currentList.getOrNull(fromPosition)
+                val toItem = currentList.getOrNull(toPosition)
 
                 if (fromItem is TaskListItem.TaskItem && toItem is TaskListItem.TaskItem) {
                     val fromCategory = fromItem.task.category
                     val toCategory = toItem.task.category
 
                     if (fromCategory == toCategory) {
-                        taskAdapter.notifyItemMoved(fromPosition, toPosition)
+                        val mutableList = currentList.toMutableList()
+                        Collections.swap(mutableList, fromPosition, toPosition)
+
+                        taskAdapter.submitList(mutableList)
+
+                        val category = fromCategory
+                        if (category != null) {
+                            val categoryTasks = mutableList
+                                .filterIsInstance<TaskListItem.TaskItem>()
+                                .filter { it.task.category == category }
+                                .map { it.task }
+
+                            val updatedTasks = categoryTasks.mapIndexed { index, task ->
+                                task.position = index
+                                task
+                            }
+
+                            viewModel.reorderTasks(updatedTasks)
+                        }
+
                         return true
                     }
                 }

@@ -15,6 +15,7 @@ data class Task(
     var description: String,
     var dueDate: LocalDate,
     var category: Category?,
+    var position: Int = 0,
     @JvmField
     var isDone: Boolean = false
 ) : Parcelable

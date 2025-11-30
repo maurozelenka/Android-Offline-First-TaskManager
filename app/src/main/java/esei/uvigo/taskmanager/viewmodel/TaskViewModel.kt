@@ -22,11 +22,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
             emptyList()
         } else {
             list
-                .filter { it.category != null } // Filtramos nulos por seguridad
-                .sortedWith(
-                    compareBy<Task> { it.category!!.name }
-                        .thenBy { it.dueDate }
-                )
+                .filter { it.category != null }
                 .groupBy { it.category!! }
                 .flatMap { (category, categoryTasks) ->
                     // Por cada grupo: Cabecera + Tareas
@@ -49,6 +45,12 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     fun updateTask(updated: Task) {
         viewModelScope.launch {
             dao.update(updated)
+        }
+    }
+
+    fun reorderTasks(tasks: List<Task>) {
+        viewModelScope.launch {
+            dao.updatePositions(tasks)
         }
     }
 
