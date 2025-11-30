@@ -1,21 +1,23 @@
 package esei.uvigo.taskmanager.viewmodel
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
+import esei.uvigo.taskmanager.api.RetrofitClient
 import esei.uvigo.taskmanager.model.Task
-import esei.uvigo.taskmanager.persistence.TaskDao
-import esei.uvigo.taskmanager.persistence.TaskDatabase
 import esei.uvigo.taskmanager.ui.tasklist.TaskListItem
 import kotlinx.coroutines.launch
 
 class TaskViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val dao: TaskDao = TaskDatabase.getInstance(application).taskDao()
+    private val api = RetrofitClient.apiService
 
-    val tasks: LiveData<List<Task>> = dao.getAllTasks()
+    private val _tasks = MutableLiveData<List<Task>>(emptyList())
+    val tasks: LiveData<List<Task>> = _tasks
 
     val taskListItems: LiveData<List<TaskListItem>> = tasks.map { list ->
         if (list.isNullOrEmpty()) {
@@ -23,52 +25,85 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             list
                 .filter { it.category != null }
+                .sortedWith(
+                    compareBy<Task> { it.category!!.name }
+                        .thenBy { it.dueDate }
+                )
                 .groupBy { it.category!! }
                 .flatMap { (category, categoryTasks) ->
-                    // Por cada grupo: Cabecera + Tareas
                     listOf(TaskListItem.Header(category)) +
                             categoryTasks.map { TaskListItem.TaskItem(it) }
                 }
         }
     }
 
-    suspend fun getTaskById(id: Int): Task? {
-        return dao.getTaskById(id)
+    init {
+        loadTasks()
+    }
+
+    fun loadTasks() {
+        viewModelScope.launch {
+            try {
+                val result = api.getTasks()
+                _tasks.value = result
+            } catch (e: Exception) {
+                Log.e("TaskViewModel", "Error loading tasks", e)
+            }
+        }
+    }
+
+    fun getTaskById(id: String): Task? {
+        return _tasks.value?.find { it.id == id }
     }
 
     fun addTask(task: Task) {
         viewModelScope.launch {
-            dao.insert(task)
+            try {
+                api.createTask(task)
+                loadTasks() // Recargamos la lista
+            } catch (e: Exception) {
+                Log.e("TaskViewModel", "Error adding task", e)
+            }
         }
     }
 
     fun updateTask(updated: Task) {
         viewModelScope.launch {
-            dao.update(updated)
-        }
-    }
-
-    fun reorderTasks(tasks: List<Task>) {
-        viewModelScope.launch {
-            dao.updatePositions(tasks)
-        }
-    }
-
-    fun markTaskDone(id: Int) {
-        viewModelScope.launch {
-            val task = dao.getTaskById(id)
-            task?.let {
-                it.isDone = true
-                dao.update(it)
+            try {
+                updated.id?.let { id ->
+                    api.updateTask(id, updated)
+                    loadTasks()
+                }
+            } catch (e: Exception) {
+                Log.e("TaskViewModel", "Error updating task", e)
             }
         }
     }
 
-    fun deleteTask(id: Int) {
+    fun markTaskDone(id: String) {
         viewModelScope.launch {
-            val task = dao.getTaskById(id)
-            task?.let {
-                dao.delete(it)
+            try {
+                val task = _tasks.value?.find { it.id == id }
+                task?.let {
+                    val updatedTask = it.copy(isDone = true)
+                    updatedTask.id?.let { taskId ->
+                        api.updateTask(taskId, updatedTask)
+                        loadTasks()
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("TaskViewModel", "Error marking task done", e)
+            }
+        }
+    }
+
+    fun deleteTask(id: String) {
+        viewModelScope.launch {
+            try {
+                api.deleteTask(id)
+                loadTasks()
+            } catch (e: Exception) {
+                Log.e("TaskViewModel", "Error deleting task", e)
             }
         }
     }

@@ -102,7 +102,9 @@
                 android:layout_marginTop="16dp"
                 android:text="@string/label_completed"
                 android:textSize="16sp"
-                android:checked="@={task.isDone}"
+
+                android:checked="@={task.done}"
+
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/textInputLayoutDueDate" />
 

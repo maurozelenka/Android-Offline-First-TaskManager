@@ -6,7 +6,6 @@
         <variable
             name="task"
             type="esei.uvigo.taskmanager.model.Task" />
-        <import type="android.graphics.Color" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -20,7 +19,12 @@
             android:layout_height="wrap_content"
             android:text="@{task.title}"
             android:textSize="18sp"
-            android:textColor="@{task.isDone ? @color/text_dim : @color/black}"
+            android:textStyle="bold"
+
+            android:textColor="?attr/colorOnSurface"
+
+            android:alpha="@{task.isDone ? 0.5f : 1.0f}"
+
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/textViewCompletionStatus" />
@@ -30,7 +34,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text='@{String.valueOf(task.dueDate)}'
-            android:textColor="@{task.isDone ? @color/text_dim : @color/black}"
+
+            android:textColor="?attr/colorOnSurface"
+            android:alpha="@{task.isDone ? 0.5f : 1.0f}"
+
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/textViewTaskTitle" />
 

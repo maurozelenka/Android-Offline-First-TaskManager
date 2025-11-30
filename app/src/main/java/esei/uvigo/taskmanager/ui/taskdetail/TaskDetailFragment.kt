@@ -44,7 +44,6 @@ class TaskDetailFragment : Fragment() {
                 requireActivity().title = currentTask.title
             }
         }
-
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -59,7 +58,9 @@ class TaskDetailFragment : Fragment() {
                 true
             }
             R.id.action_delete_task -> {
-                viewModel.deleteTask(args.selectedTask.id)
+                args.selectedTask.id?.let {
+                    viewModel.deleteTask(it)
+                }
                 true
             }
             else -> super.onOptionsItemSelected(item)

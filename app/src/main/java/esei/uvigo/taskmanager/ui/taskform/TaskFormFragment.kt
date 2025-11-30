@@ -42,9 +42,10 @@ class TaskFormFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             val taskId = args.taskId
-            if (taskId == -1) {
+
+            if (taskId == null) {
                 task = Task(
-                    id = 0,
+                    id = null,
                     title = "",
                     description = "",
                     dueDate = LocalDate.now(),
@@ -66,7 +67,7 @@ class TaskFormFragment : Fragment() {
     }
 
     private fun setupToolbarTitle() {
-        val titleId = if (args.taskId == -1) R.string.title_task_form else R.string.title_task_edit
+        val titleId = if (args.taskId == null) R.string.title_task_form else R.string.title_task_edit
         requireActivity().title = getString(titleId)
     }
 
@@ -119,7 +120,7 @@ class TaskFormFragment : Fragment() {
             }
 
             if (esFormularioValido) {
-                if (currentTask.id == 0) {
+                if (currentTask.id == null) {
                     viewModel.addTask(currentTask)
                 } else {
                     viewModel.updateTask(currentTask)

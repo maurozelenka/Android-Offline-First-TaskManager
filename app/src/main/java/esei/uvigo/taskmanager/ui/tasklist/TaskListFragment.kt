@@ -26,7 +26,6 @@ class TaskListFragment : Fragment() {
     private val viewModel: TaskViewModel by activityViewModels()
     private lateinit var taskAdapter: TaskAdapter
 
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setHasOptionsMenu(true)
@@ -49,6 +48,8 @@ class TaskListFragment : Fragment() {
         viewModel.taskListItems.observe(viewLifecycleOwner) { taskListItems ->
             taskAdapter.submitList(taskListItems)
         }
+
+        viewModel.loadTasks()
     }
 
     private fun setupRecyclerView() {
@@ -66,6 +67,30 @@ class TaskListFragment : Fragment() {
             ItemTouchHelper.UP or ItemTouchHelper.DOWN,
             ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
         ) {
+            // 1. Esto controla qué elementos aceptan recibir al que estás arrastrando
+            override fun canDropOver(
+                recyclerView: RecyclerView,
+                current: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder
+            ): Boolean {
+                val fromPosition = current.bindingAdapterPosition
+                val toPosition = target.bindingAdapterPosition
+
+                // Accedemos a la lista de forma segura
+                val list = taskAdapter.currentList
+                val fromItem = list.getOrNull(fromPosition)
+                val toItem = list.getOrNull(toPosition)
+
+                // LÓGICA DE RESTRICCIÓN:
+                // Solo permitimos "aterrizar" si el destino es también una tarea y de la MISMA categoría.
+                // Si devuelves 'false', el ítem rebotará visualmente y no empujará a los de otras categorías.
+                return if (fromItem is TaskListItem.TaskItem && toItem is TaskListItem.TaskItem) {
+                    fromItem.task.category == toItem.task.category
+                } else {
+                    false
+                }
+            }
+
             override fun getMovementFlags(
                 recyclerView: RecyclerView,
                 viewHolder: RecyclerView.ViewHolder
@@ -73,11 +98,11 @@ class TaskListFragment : Fragment() {
                 val position = viewHolder.bindingAdapterPosition
                 if (position == RecyclerView.NO_POSITION) return 0
 
+                // Usamos el método getItem nuevo del adaptador
                 val item = taskAdapter.currentList.getOrNull(position)
 
                 return when {
                     item is TaskListItem.Header -> 0
-
                     item is TaskListItem.TaskItem -> {
                         val dragFlags = ItemTouchHelper.UP or ItemTouchHelper.DOWN
                         val swipeFlags = if (item.task.isDone) ItemTouchHelper.LEFT else ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
@@ -94,39 +119,18 @@ class TaskListFragment : Fragment() {
             ): Boolean {
                 val fromPosition = viewHolder.bindingAdapterPosition
                 val toPosition = target.bindingAdapterPosition
-                val currentList = taskAdapter.currentList
-                val fromItem = currentList.getOrNull(fromPosition)
-                val toItem = currentList.getOrNull(toPosition)
+
+                // Como 'canDropOver' ya filtra la mayoría de casos inválidos, aquí confirmamos y movemos
+                // (Es una doble seguridad, pero canDropOver hace el trabajo visual pesado)
+                val fromItem = taskAdapter.currentList.getOrNull(fromPosition)
+                val toItem = taskAdapter.currentList.getOrNull(toPosition)
 
                 if (fromItem is TaskListItem.TaskItem && toItem is TaskListItem.TaskItem) {
-                    val fromCategory = fromItem.task.category
-                    val toCategory = toItem.task.category
-
-                    if (fromCategory == toCategory) {
-                        val mutableList = currentList.toMutableList()
-                        Collections.swap(mutableList, fromPosition, toPosition)
-
-                        taskAdapter.submitList(mutableList)
-
-                        val category = fromCategory
-                        if (category != null) {
-                            val categoryTasks = mutableList
-                                .filterIsInstance<TaskListItem.TaskItem>()
-                                .filter { it.task.category == category }
-                                .map { it.task }
-
-                            val updatedTasks = categoryTasks.mapIndexed { index, task ->
-                                task.position = index
-                                task
-                            }
-
-                            viewModel.reorderTasks(updatedTasks)
-                        }
-
+                    if (fromItem.task.category == toItem.task.category) {
+                        taskAdapter.moveItem(fromPosition, toPosition)
                         return true
                     }
                 }
-
                 return false
             }
 
@@ -135,9 +139,11 @@ class TaskListFragment : Fragment() {
                 val item = taskAdapter.currentList.getOrNull(position)
 
                 if (item is TaskListItem.TaskItem) {
-                    when (direction) {
-                        ItemTouchHelper.LEFT -> viewModel.deleteTask(item.task.id)
-                        ItemTouchHelper.RIGHT -> viewModel.markTaskDone(item.task.id)
+                    item.task.id?.let { id ->
+                        when (direction) {
+                            ItemTouchHelper.LEFT -> viewModel.deleteTask(id)
+                            ItemTouchHelper.RIGHT -> viewModel.markTaskDone(id)
+                        }
                     }
                 }
             }
@@ -190,7 +196,6 @@ class TaskListFragment : Fragment() {
                         if (dX != 0f) it.draw(c)
                     }
                 }
-
                 super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
             }
         }
