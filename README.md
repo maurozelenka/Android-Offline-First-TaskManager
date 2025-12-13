@@ -1,69 +1,80 @@
-# 📱 Mobile Task Manager – Assignment 11: Networking & REST API
+# 📱 Mobile Task Manager – Assignment 12: Repository & WorkManager (Offline-First)
 
-This repository contains the implementation for **Assignment 11** of the Task Manager App project.
+This repository contains the implementation for **Assignment 12** of the Task Manager App project, including the **Extra Points** extension for full Offline-First capability.
 
 ## 🎯 Assignment Goal
 
-The primary objective of this assignment is to replace the local **Room database** persistence layer with a remote **REST API** integration. The app now communicates with a cloud backend to perform CRUD operations asynchronously using **Retrofit** and **Moshi**. Additionally, the UI has been polished with a new theming system (Light/Dark mode) and a refactored adapter for stable interactions.
+The primary objective of this assignment is to evolve the architecture from a simple REST client to a robust **Offline-First Application**. We have implemented the **Repository Pattern** to unify data sources and integrated **WorkManager** to handle background synchronization. The app now allows users to create, edit, and delete tasks without an active internet connection, synchronizing changes automatically when the network becomes available.
 
-## 🚀 New Features & Changes
+## 🚀 Key Features & Architecture Changes
 
-### 🌐 Networking & Data Layer
-* **Retrofit + Moshi Integration:**
-    * Replaced `TaskDao` with `TaskApiService` interface defining HTTP methods (`GET`, `POST`, `PUT`, `DELETE`).
-    * Implemented `RetrofitClient` as a singleton to manage the API connection.
-    * Added a custom `LocalDateAdapter` to handle serialization/deserialization of Java `LocalDate` objects to JSON strings.
-* **Cloud-Backed Persistence:**
-    * Tasks are now stored remotely on **CrudCrud** (REST API).
-    * App logic adapted to handle `String` IDs (MongoDB style `_id`) instead of auto-generated Integers.
-    * Room database dependencies and code have been disabled/commented out in favor of network calls.
+### 🏗️ Repository Pattern (Single Source of Truth)
+- **Unified Data Access:** The `TaskRepository` class now acts as the mediator between the **ViewModel**, the **Room Database** (Local), and the **REST API** (Remote).
+- **Local-First Logic:** The UI always observes the local Room database using `LiveData`. This ensures instant UI updates and zero loading screens for the user, regardless of network latency.
+- **Smart Refresh:** When the app opens, the Repository fetches fresh data from the API and silently updates the local database in the background.
 
-### 🎨 UI/UX Improvements
-* **Blue Theme (Light & Dark Mode):**
-    * Implemented a professional blue color palette.
-    * Fully compatible with system-wide Dark Mode (colors adapt to pastel tones to reduce eye strain).
-    * Improved text visibility on task items using `?attr/colorOnSurface`.
-* **Visual Logic:**
-    * Tasks marked as "Done" now decrease their opacity (50% alpha) instead of just changing color, improving readability in both themes.
-    * Data Binding fixed to correctly handle boolean properties (`task.done`).
+### ☁️ Offline-First & WorkManager
+**Deferred Synchronization:** Operations (Create, Update, Delete) are no longer blocking network calls.
+    1. The action is applied immediately to the local database.
+    2. The task is marked with a specific `SyncState`.
+    3. A `WorkRequest` is enqueued to `WorkManager`.
+**TaskSyncWorker:** A background worker (`TaskSyncWorker`) runs when the device has network connectivity. It scans the database for "dirty" tasks (pending changes) and pushes them to the Cloud API.
+**Resilience:** The app is fully functional in Airplane Mode.
 
-### ⚡ Advanced RecyclerView Adapter
-* **Refactored `TaskAdapter`:**
-    * Switched from `ListAdapter` to `RecyclerView.Adapter` to gain full control over the list state.
-    * Enabled `setHasStableIds(true)` to fix visual glitches and item duplication during drag-and-drop actions.
-    * **Restricted Drag & Drop:** Logic implemented to ensure tasks can strictly be moved *only* within their own category.
+### 🔄 Sync State Machine
+To track changes while offline, the `TaskEntity` now includes a `SyncState` enum:
+ - **`SYNCED`**: Data matches the server.
+ - **`PENDING_CREATE`**: Created locally, waiting to be sent to API.
+ - **`PENDING_UPDATE`**: Modified locally, waiting to be updated on API.
+ - **`PENDING_DELETE`**: Marked for deletion locally, waiting to be deleted on API.
 
 ## 🛠 Technical Implementation Details
 
-**`TaskViewModel.kt` (Asynchronous Logic):**
-* Now uses Kotlin **Coroutines** (`viewModelScope.launch`) to perform network operations off the main thread.
-* Handles API errors gracefully (logs errors without crashing the app).
-* Manages the `_id` assignment from the server response upon task creation.
+**`TaskRepository.kt`:**
+ - Injects `TaskDao`, `TaskApiService`, and `WorkManager`.
+ - Handles the logic of "Write Local -> Schedule Sync".
+ - Keeps local IDs stable while mapping remote IDs from the server.
 
-**`RetrofitClient.kt`:**
-* Configured with `MoshiConverterFactory`.
-* **Important:** Points to a specific CrudCrud endpoint (Key expires every 24h).
+**`TaskSyncWorker.kt`:**
+ - Extends `CoroutineWorker` for asynchronous background work.
+ - Queries the database for tasks with `SyncState != SYNCED`.
+ - Executes the appropriate API call (`POST`, `PUT`, `DELETE`) based on the state.
+ - Updates the local record to `SYNCED` upon success.
 
-**`TaskListFragment.kt`:**
-* Updated Swipe gestures to call API endpoints:
-    * **Swipe Left:** Calls `DELETE /tasks/{id}`.
-    * **Swipe Right:** Calls `PUT /tasks/{id}` to update status.
-* **Clean Reordering:** The `onMove` logic updates the in-memory list instantly to prevent "ghost items" or scrolling bugs, although the order is not persisted in the API (API limitation).
+**`Converters.kt`:**
+ - Updated to handle the conversion of the `SyncState` enum and `LocalDate` for Room storage.
+
+**UI Updates:**
+ - **MenuProvider:** Migrated deprecated `setHasOptionsMenu` to the new `MenuProvider` API in Fragments.
+ - **Optimized Navigation:** Fixed navigation arguments passing `Task` objects and IDs safely.
+
+## 🧪 How to Test (Offline Capability)
+
+Since the API key expires, follow these steps to verify the architecture:
+
+1.  **Update API Key:** Get a new URL from [CrudCrud](https://crudcrud.com) and update `RetrofitClient.kt`.
+2.  **Initial Run:** Run the app with internet to download any existing data.
+3.  **Go Offline:** Enable **Airplane Mode** on the emulator/device.
+4.  **Perform Actions:** Create a task, edit another, and delete a third one.
+    **Observation:** The UI updates **instantly**. The app does not crash.
+5.  **Go Online:** Disable Airplane Mode.
+6.  **Verify:** Wait a few seconds (WorkManager triggers). Check the CrudCrud web interface; your changes should appear there automatically.
 
 ## 🚧 Limitations
 
-* **API Key Expiration:** The backend utilizes [CrudCrud](https://crudcrud.com), a free API service. **Endpoints expire after 24 hours.** To run the app, you may need to generate a new URL and update `RetrofitClient.kt`.
-* **Order Persistence:** While Drag & Drop works perfectly in the UI, the custom order is **not saved** to the server because the basic API does not support a `position` field or batch reordering. The list resets to default sorting (Category + Date) on reload.
+ - **API Key Expiration:** The backend utilizes CrudCrud, a free API service. **Endpoints expire after 24 hours.** You must update `RetrofitClient.kt` 
+ - **Conflict Resolution:** The current sync logic follows a "Last Write Wins" approach locally. Complex server-side conflict resolution is outside the scope of this assignment.
 
 ## 📦 Libraries Used
 
-* **Retrofit 2:** Type-safe HTTP client.
-* **Moshi:** JSON parsing library for Kotlin.
-* **Navigation Component:** For fragment management.
-* **ViewModel & LiveData:** For MVVM architecture.
-
+ - **Android Jetpack WorkManager:** For reliable background processing.
+ - **Room Database:** For local persistence.
+ - **Retrofit 2 + Moshi:** For networking.
+ - **Coroutines & Flow:** For asynchronous operations.
+ - **Navigation Component:** For fragment management.
+ - **ViewModel & LiveData:** For MVVM architecture.
 
 > This assignment is part of the Mobile Development course at Universidad de Vigo.  
 > See the course syllabus and lab instructions for more details.
 
-✅ **Assignment 11 released**  
+✅ **Assignment 12 released**  
