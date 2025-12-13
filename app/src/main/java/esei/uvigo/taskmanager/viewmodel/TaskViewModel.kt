@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
+import androidx.work.WorkManager
 import esei.uvigo.taskmanager.api.RetrofitClient
 import esei.uvigo.taskmanager.model.Task
 import esei.uvigo.taskmanager.persistence.TaskDatabase
@@ -24,7 +25,10 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     init {
         val taskDao = TaskDatabase.getInstance(application).taskDao()
         val apiService = RetrofitClient.apiService
-        repository = TaskRepository(taskDao, apiService)
+
+        val workManager = WorkManager.getInstance(application)
+
+        repository = TaskRepository(taskDao, apiService, workManager)
 
         tasks = repository.tasks
 
@@ -59,7 +63,6 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // Método auxiliar para obtener una tarea por su ID Local (Int)
     fun getTaskById(id: Int): Task? {
         return tasks.value?.find { it.id == id }
     }

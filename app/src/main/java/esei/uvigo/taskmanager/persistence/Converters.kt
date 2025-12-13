@@ -2,6 +2,7 @@ package esei.uvigo.taskmanager.persistence
 
 import androidx.room.TypeConverter
 import esei.uvigo.taskmanager.model.Category
+import esei.uvigo.taskmanager.model.SyncState
 import java.time.LocalDate
 
 class Converters {

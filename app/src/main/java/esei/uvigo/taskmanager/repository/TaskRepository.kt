@@ -2,24 +2,33 @@ package esei.uvigo.taskmanager.repository
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.map
+import androidx.work.Constraints
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
 import esei.uvigo.taskmanager.api.TaskApiService
+import esei.uvigo.taskmanager.model.SyncState
 import esei.uvigo.taskmanager.model.Task
 import esei.uvigo.taskmanager.persistence.TaskDao
 import esei.uvigo.taskmanager.persistence.toDomain
-import esei.uvigo.taskmanager.persistence.toDto
 import esei.uvigo.taskmanager.persistence.toEntity
+import esei.uvigo.taskmanager.worker.TaskSyncWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class TaskRepository(private val taskDao: TaskDao, private val apiService: TaskApiService) {
+class TaskRepository(
+    private val taskDao: TaskDao,
+    private val apiService: TaskApiService,
+    private val workManager: WorkManager
+) {
 
     val tasks: LiveData<List<Task>> = taskDao.getAllTasks().map { entities ->
         entities.map { it.toDomain() }
     }
 
     /**
-     * Sincroniza: Baja datos de la API y actualiza la BD local inteligentemente.
-     * Intenta mantener los IDs locales estables.
+     * Lectura: Sigue siendo directa para refrescar la UI al abrir la app.
+     * Baja datos de la API y actualiza la BD local.
      */
     suspend fun refreshTasks() {
         withContext(Dispatchers.IO) {
@@ -31,7 +40,10 @@ class TaskRepository(private val taskDao: TaskDao, private val apiService: TaskA
                     val existingEntity = localTasks.find { it.remoteId == dto.id }
 
                     if (existingEntity != null) {
-                        val updatedEntity = dto.toEntity().copy(localId = existingEntity.localId)
+                        val updatedEntity = dto.toEntity().copy(
+                            localId = existingEntity.localId,
+                            syncState = SyncState.SYNCED
+                        )
                         taskDao.update(updatedEntity)
                     } else {
                         taskDao.insert(dto.toEntity())
@@ -44,21 +56,17 @@ class TaskRepository(private val taskDao: TaskDao, private val apiService: TaskA
     }
 
     /**
-     * Añadir: Guarda en Room -> Llama API -> Actualiza Room con ID remoto
+     * Escritura Offline-First:
+     * 1. Guarda en Local marcado como PENDING
+     * 2. Llama al WorkManager para sincronizar cuando haya red
      */
     suspend fun addTask(task: Task) {
         withContext(Dispatchers.IO) {
-            val entity = task.toEntity()
-            val newLocalId = taskDao.insert(entity).toInt()
+            // Guardamos marcado como PENDING_CREATE
+            val entity = task.toEntity().copy(syncState = SyncState.PENDING_CREATE)
+            taskDao.insert(entity)
 
-            try {
-                val resultDto = apiService.createTask(task.toDto())
-
-                val updatedEntity = entity.copy(localId = newLocalId, remoteId = resultDto.id)
-                taskDao.update(updatedEntity)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+            scheduleSync()
         }
     }
 
@@ -67,21 +75,14 @@ class TaskRepository(private val taskDao: TaskDao, private val apiService: TaskA
             task.id?.let { localId ->
                 val existingEntity = taskDao.getTaskById(localId) ?: return@let
 
-                //1. Actualizar Local
                 val updatedEntity = task.toEntity().copy(
                     localId = localId,
-                    remoteId = existingEntity.remoteId // No perder el remoteId
+                    remoteId = existingEntity.remoteId,
+                    syncState = SyncState.PENDING_UPDATE
                 )
                 taskDao.update(updatedEntity)
 
-                //2. Actualizar Remoto
-                existingEntity.remoteId?.let { remoteId ->
-                    try {
-                        apiService.updateTask(remoteId, task.toDto())
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                }
+                scheduleSync()
             }
         }
     }
@@ -91,18 +92,26 @@ class TaskRepository(private val taskDao: TaskDao, private val apiService: TaskA
             task.id?.let { localId ->
                 val entity = taskDao.getTaskById(localId) ?: return@let
 
-                //1. Borrar Local
-                taskDao.delete(entity)
+                val deletedEntity = entity.copy(syncState = SyncState.PENDING_DELETE)
+                taskDao.update(deletedEntity)
 
-                //2. Borrar Remoto
-                entity.remoteId?.let { remoteId ->
-                    try {
-                        apiService.deleteTask(remoteId)
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                }
+                scheduleSync()
             }
         }
+    }
+
+    /**
+     * Programa el Worker para que se ejecute cuando haya internet.
+     */
+    private fun scheduleSync() {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+
+        val syncRequest = OneTimeWorkRequestBuilder<TaskSyncWorker>()
+            .setConstraints(constraints)
+            .build()
+
+        workManager.enqueue(syncRequest)
     }
 }
