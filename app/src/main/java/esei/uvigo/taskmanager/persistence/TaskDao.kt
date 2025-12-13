@@ -7,35 +7,31 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import esei.uvigo.taskmanager.model.Task
 
-/**
- * Define como interactuamos con la base de datos.
- */
-/*
 @Dao
 interface TaskDao {
 
+    @Query("SELECT * FROM tasks ORDER BY category, position ASC")
+    fun getAllTasks(): LiveData<List<TaskEntity>>
 
-    @Query("SELECT * FROM tasks ORDER BY category, position ASC") 
-    fun getAllTasks(): LiveData<List<Task>>
-
-    @Query("SELECT * FROM tasks WHERE id = :id")
-    suspend fun getTaskById(id: Int): Task?
-
+    @Query("SELECT * FROM tasks WHERE localId = :id")
+    suspend fun getTaskById(id: Int): TaskEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(task: Task)
+    suspend fun insert(task: TaskEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(tasks: List<TaskEntity>)
 
     @Update
-    suspend fun update(task: Task)
+    suspend fun update(task: TaskEntity)
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun updatePositions(tasks: List<Task>)
-
+    suspend fun updatePositions(tasks: List<TaskEntity>)
 
     @Delete
-    suspend fun delete(task: Task)
+    suspend fun delete(task: TaskEntity)
+
+    @Query("DELETE FROM tasks")
+    suspend fun clearAll()
 }
-*/

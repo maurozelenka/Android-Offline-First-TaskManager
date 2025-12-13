@@ -1,17 +1,16 @@
 package esei.uvigo.taskmanager.api
 
-import esei.uvigo.taskmanager.model.Task
 import retrofit2.http.*
 
 interface TaskApiService {
     @GET("tasks")
-    suspend fun getTasks(): List<Task>
+    suspend fun getTasks(): List<TaskDto>
 
     @POST("tasks")
-    suspend fun createTask(@Body task: Task): Task
+    suspend fun createTask(@Body task: TaskDto): TaskDto
 
     @PUT("tasks/{id}")
-    suspend fun updateTask(@Path("id") id: String, @Body task: Task)
+    suspend fun updateTask(@Path("id") id: String, @Body task: TaskDto)
 
     @DELETE("tasks/{id}")
     suspend fun deleteTask(@Path("id") id: String)

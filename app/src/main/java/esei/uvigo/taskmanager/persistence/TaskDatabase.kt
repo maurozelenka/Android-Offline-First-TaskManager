@@ -5,11 +5,9 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import esei.uvigo.taskmanager.model.Task
 
-/*
 @Database(
-    entities = [Task::class],
+    entities = [TaskEntity::class], 
     version = 1,
     exportSchema = false
 )
@@ -29,6 +27,7 @@ abstract class TaskDatabase : RoomDatabase() {
                     TaskDatabase::class.java,
                     "task_database"
                 )
+                    .fallbackToDestructiveMigration()
                     .build()
 
                 INSTANCE = instance
@@ -37,4 +36,3 @@ abstract class TaskDatabase : RoomDatabase() {
         }
     }
 }
- */

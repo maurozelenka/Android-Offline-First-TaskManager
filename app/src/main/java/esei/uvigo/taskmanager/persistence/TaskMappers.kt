@@ -8,7 +8,7 @@ import esei.uvigo.taskmanager.model.Task
  */
 fun TaskEntity.toDomain(): Task {
     return Task(
-        id = this.localId, 
+        id = this.localId,
         title = this.title,
         description = this.description,
         dueDate = this.dueDate,
