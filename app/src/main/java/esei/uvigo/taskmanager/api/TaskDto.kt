@@ -7,7 +7,7 @@ import java.time.LocalDate
 
 @JsonClass(generateAdapter = true)
 data class TaskDto(
-    @Json(name = "_id")
+    @param:Json(name = "_id")
     val id: String? = null,
     val title: String,
     val description: String,

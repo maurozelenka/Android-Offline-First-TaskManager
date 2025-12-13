@@ -7,6 +7,9 @@ import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.*
 import androidx.core.content.ContextCompat
+import androidx.core.view.MenuHost
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -26,11 +29,6 @@ class TaskListFragment : Fragment() {
     private val viewModel: TaskViewModel by activityViewModels()
     private lateinit var taskAdapter: TaskAdapter
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setHasOptionsMenu(true)
-    }
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -44,12 +42,34 @@ class TaskListFragment : Fragment() {
 
         setupRecyclerView()
         setupSwipeGestures()
+        setupMenu() // NUEVO: Configuración del menú actualizada
 
         viewModel.taskListItems.observe(viewLifecycleOwner) { taskListItems ->
             taskAdapter.submitList(taskListItems)
         }
 
-        viewModel.loadTasks()
+        viewModel.refreshTasks()
+    }
+
+    // CORRECCIÓN: Implementación moderna del menú
+    private fun setupMenu() {
+        val menuHost: MenuHost = requireActivity()
+        menuHost.addMenuProvider(object : MenuProvider {
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                menuInflater.inflate(R.menu.task_list_menu, menu)
+            }
+
+            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                return when (menuItem.itemId) {
+                    R.id.action_add_task -> {
+                        val action = TaskListFragmentDirections.actionTaskListFragmentToTaskFormFragment()
+                        findNavController().navigate(action)
+                        true
+                    }
+                    else -> false
+                }
+            }
+        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
     private fun setupRecyclerView() {
@@ -67,7 +87,6 @@ class TaskListFragment : Fragment() {
             ItemTouchHelper.UP or ItemTouchHelper.DOWN,
             ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
         ) {
-            // 1. Esto controla qué elementos aceptan recibir al que estás arrastrando
             override fun canDropOver(
                 recyclerView: RecyclerView,
                 current: RecyclerView.ViewHolder,
@@ -76,14 +95,10 @@ class TaskListFragment : Fragment() {
                 val fromPosition = current.bindingAdapterPosition
                 val toPosition = target.bindingAdapterPosition
 
-                // Accedemos a la lista de forma segura
                 val list = taskAdapter.currentList
                 val fromItem = list.getOrNull(fromPosition)
                 val toItem = list.getOrNull(toPosition)
 
-                // LÓGICA DE RESTRICCIÓN:
-                // Solo permitimos "aterrizar" si el destino es también una tarea y de la MISMA categoría.
-                // Si devuelves 'false', el ítem rebotará visualmente y no empujará a los de otras categorías.
                 return if (fromItem is TaskListItem.TaskItem && toItem is TaskListItem.TaskItem) {
                     fromItem.task.category == toItem.task.category
                 } else {
@@ -98,7 +113,6 @@ class TaskListFragment : Fragment() {
                 val position = viewHolder.bindingAdapterPosition
                 if (position == RecyclerView.NO_POSITION) return 0
 
-                // Usamos el método getItem nuevo del adaptador
                 val item = taskAdapter.currentList.getOrNull(position)
 
                 return when {
@@ -120,8 +134,6 @@ class TaskListFragment : Fragment() {
                 val fromPosition = viewHolder.bindingAdapterPosition
                 val toPosition = target.bindingAdapterPosition
 
-                // Como 'canDropOver' ya filtra la mayoría de casos inválidos, aquí confirmamos y movemos
-                // (Es una doble seguridad, pero canDropOver hace el trabajo visual pesado)
                 val fromItem = taskAdapter.currentList.getOrNull(fromPosition)
                 val toItem = taskAdapter.currentList.getOrNull(toPosition)
 
@@ -139,11 +151,10 @@ class TaskListFragment : Fragment() {
                 val item = taskAdapter.currentList.getOrNull(position)
 
                 if (item is TaskListItem.TaskItem) {
-                    item.task.id?.let { id ->
-                        when (direction) {
-                            ItemTouchHelper.LEFT -> viewModel.deleteTask(id)
-                            ItemTouchHelper.RIGHT -> viewModel.markTaskDone(id)
-                        }
+                    val task = item.task
+                    when (direction) {
+                        ItemTouchHelper.LEFT -> viewModel.deleteTask(task)
+                        ItemTouchHelper.RIGHT -> viewModel.markTaskDone(task)
                     }
                 }
             }
@@ -202,21 +213,6 @@ class TaskListFragment : Fragment() {
 
         val itemTouchHelper = ItemTouchHelper(itemTouchHelperCallback)
         itemTouchHelper.attachToRecyclerView(binding.recyclerViewTasks)
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.task_list_menu, menu)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
-            R.id.action_add_task -> {
-                val action = TaskListFragmentDirections.actionTaskListFragmentToTaskFormFragment()
-                findNavController().navigate(action)
-                true
-            }
-            else -> super.onOptionsItemSelected(item)
-        }
     }
 
     override fun onDestroyView() {

@@ -43,7 +43,7 @@ class TaskFormFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val taskId = args.taskId
 
-            if (taskId == null) {
+            if (taskId == -1) {
                 task = Task(
                     id = null,
                     title = "",
@@ -67,7 +67,7 @@ class TaskFormFragment : Fragment() {
     }
 
     private fun setupToolbarTitle() {
-        val titleId = if (args.taskId == null) R.string.title_task_form else R.string.title_task_edit
+        val titleId = if (args.taskId == -1) R.string.title_task_form else R.string.title_task_edit
         requireActivity().title = getString(titleId)
     }
 
@@ -130,6 +130,7 @@ class TaskFormFragment : Fragment() {
             }
         }
     }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null

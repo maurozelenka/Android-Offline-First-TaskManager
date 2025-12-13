@@ -4,7 +4,6 @@ import androidx.room.TypeConverter
 import esei.uvigo.taskmanager.model.Category
 import java.time.LocalDate
 
-/*
 class Converters {
 
     @TypeConverter
@@ -27,5 +26,3 @@ class Converters {
         return category?.name
     }
 }
-
-*/

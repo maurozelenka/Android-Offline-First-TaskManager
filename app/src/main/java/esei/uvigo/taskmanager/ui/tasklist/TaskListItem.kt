@@ -11,6 +11,6 @@ sealed class TaskListItem {
     }
 
     data class TaskItem(val task: Task) : TaskListItem() {
-        override val id: String = task.id ?: "UNKNOWN"
+        override val id: String = task.id?.toString() ?: "UNKNOWN"
     }
 }
