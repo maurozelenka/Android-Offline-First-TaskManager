@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
 @Database(
-    entities = [TaskEntity::class], 
+    entities = [TaskEntity::class],
     version = 1,
     exportSchema = false
 )
