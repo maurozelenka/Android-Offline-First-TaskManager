@@ -1,6 +1,7 @@
 package esei.uvigo.taskmanager.persistence
 
 import esei.uvigo.taskmanager.api.TaskDto
+import esei.uvigo.taskmanager.model.SyncState
 import esei.uvigo.taskmanager.model.Task
 
 /**
@@ -31,7 +32,8 @@ fun TaskDto.toEntity(): TaskEntity {
         dueDate = this.dueDate,
         category = this.category,
         position = this.position,
-        isDone = this.isDone
+        isDone = this.isDone,
+        syncState = SyncState.SYNCED // Lo que viene del servidor ya está sincronizado
     )
 }
 
@@ -48,7 +50,8 @@ fun Task.toEntity(): TaskEntity {
         dueDate = this.dueDate,
         category = this.category,
         position = this.position,
-        isDone = this.isDone
+        isDone = this.isDone,
+        syncState = SyncState.SYNCED // Valor inicial, el repositorio lo cambiará a PENDING si es necesario
     )
 }
 

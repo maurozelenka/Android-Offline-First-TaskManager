@@ -25,4 +25,14 @@ class Converters {
     fun categoryToName(category: Category?): String? {
         return category?.name
     }
+
+    @TypeConverter
+    fun fromSyncState(value: String?): SyncState {
+        return value?.let { SyncState.valueOf(it) } ?: SyncState.SYNCED
+    }
+
+    @TypeConverter
+    fun syncStateToString(state: SyncState): String {
+        return state.name
+    }
 }

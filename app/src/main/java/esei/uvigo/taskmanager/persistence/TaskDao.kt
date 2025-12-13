@@ -7,16 +7,19 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import esei.uvigo.taskmanager.model.SyncState
 
 @Dao
 interface TaskDao {
 
-    @Query("SELECT * FROM tasks ORDER BY category, position ASC")
+    @Query("SELECT * FROM tasks WHERE syncState != 'PENDING_DELETE' ORDER BY category, position ASC")
     fun getAllTasks(): LiveData<List<TaskEntity>>
 
-    // Necesario para la sincronización en el repositorio
     @Query("SELECT * FROM tasks")
     suspend fun getAllTasksSnapshot(): List<TaskEntity>
+
+    @Query("SELECT * FROM tasks WHERE syncState = :state")
+    suspend fun getTasksBySyncState(state: SyncState): List<TaskEntity>
 
     @Query("SELECT * FROM tasks WHERE localId = :id")
     suspend fun getTaskById(id: Int): TaskEntity?

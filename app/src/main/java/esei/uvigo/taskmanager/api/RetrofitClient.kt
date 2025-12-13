@@ -21,10 +21,10 @@ class LocalDateAdapter {
 }
 
 object RetrofitClient {
-    private const val BASE_URL = "https://crudcrud.com/api/2de95aeed31a4476a97bd1f1d356c68b/"
+    private const val BASE_URL = "https://crudcrud.com/api/f8abd44244be47b38b7becbb9204e5d9/"
 
     private val moshi = Moshi.Builder()
-        .add(LocalDateAdapter()) // <-- AÑADIMOS EL ADAPTADOR AQUÍ
+        .add(LocalDateAdapter())
         .add(KotlinJsonAdapterFactory())
         .build()
 
