@@ -18,7 +18,7 @@
             app:destination="@id/taskFormFragment" />
     </fragment>
 
-    <fragment
+    <dialog
         android:id="@+id/taskDetailFragment"
         android:name="esei.uvigo.taskmanager.ui.taskdetail.TaskDetailFragment"
         android:label="@string/title_task_detail"
@@ -30,7 +30,7 @@
         <action
             android:id="@+id/action_taskDetailFragment_to_taskFormFragment"
             app:destination="@id/taskFormFragment" />
-    </fragment>
+    </dialog>
 
     <fragment
         android:id="@+id/taskFormFragment"
