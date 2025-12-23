@@ -15,73 +15,78 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginVertical="6dp"
+        android:layout_marginVertical="8dp"
         android:clickable="true"
         android:focusable="true"
-        android:foreground="?attr/selectableItemBackground"
+        app:cardElevation="2dp"
         app:cardCornerRadius="16dp"
-        app:cardElevation="2dp">
+        app:rippleColor="?attr/colorPrimaryContainer">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="16dp">
+            android:layout_height="wrap_content">
 
-            <ImageView
-                android:id="@+id/iconStatus"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/ic_launcher_foreground"
-                app:tint="@color/md_theme_light_outline"
-                android:background="@drawable/ic_launcher_background"
-                android:backgroundTint="@android:color/transparent"
-                app:layout_constraintEnd_toEndOf="parent"
+            <View
+                android:id="@+id/statusIndicator"
+                android:layout_width="6dp"
+                android:layout_height="0dp"
+                android:background="@{task.done ? @color/task_done_color : @color/task_pending_color}"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"
-                tools:ignore="ContentDescription" />
+                app:layout_constraintBottom_toBottomOf="parent" />
 
             <TextView
                 android:id="@+id/textViewTaskTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="@{task.title}"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textColor="?attr/colorOnSurface"
                 android:maxLines="1"
                 android:ellipsize="end"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
                 android:layout_marginEnd="16dp"
-                android:alpha="@{task.done ? 0.5f : 1.0f}"
-                app:layout_constraintStart_toStartOf="parent"
+                android:paintFlags="@{task.done ? android.graphics.Paint.STRIKE_THRU_TEXT_FLAG : 0}"
+                android:alpha="@{task.done ? 0.6f : 1.0f}"
+                app:layout_constraintStart_toEndOf="@+id/statusIndicator"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintEnd_toStartOf="@+id/iconStatus"
-                tools:text="Comprar leche" />
+                app:layout_constraintEnd_toEndOf="parent"
+                tools:text="Comprar leche y pan" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipCategory"
+                style="@style/Widget.MaterialComponents.Chip.Action"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:text="@{task.category.toString()}"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="16dp"
+                android:clickable="false"
+                app:chipMinTouchTargetSize="0dp"
+                app:chipStrokeWidth="0dp"
+                app:chipBackgroundColor="@android:color/transparent"
+                app:chipIconVisible="true"
+                app:chipIcon="@android:drawable/ic_menu_sort_by_size"
+                app:chipIconTint="?attr/colorOnSurfaceVariant"
+                app:layout_constraintStart_toStartOf="@+id/textViewTaskTitle"
+                app:layout_constraintTop_toBottomOf="@+id/textViewTaskTitle"
+                app:layout_constraintBottom_toBottomOf="parent"
+                tools:text="PERSONAL" />
 
             <TextView
                 android:id="@+id/textViewDueDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@{String.valueOf(task.dueDate)}"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textAppearance="?attr/textAppearanceBodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:layout_marginTop="4dp"
-                android:alpha="@{task.done ? 0.5f : 1.0f}"
-                app:layout_constraintStart_toStartOf="@+id/textViewTaskTitle"
-                app:layout_constraintTop_toBottomOf="@+id/textViewTaskTitle"
-                tools:text="2025-10-18" />
-
-            <TextView
-                android:id="@+id/textViewCategory"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@{task.category.toString()}"
-                android:textAppearance="?attr/textAppearanceLabelSmall"
-                android:textColor="?attr/colorPrimary"
-                android:layout_marginTop="8dp"
-                android:textAllCaps="true"
-                android:letterSpacing="0.05"
-                app:layout_constraintStart_toStartOf="@+id/textViewTaskTitle"
-                app:layout_constraintTop_toBottomOf="@+id/textViewDueDate"
-                tools:text="PERSONAL" />
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintBottom_toBottomOf="@+id/chipCategory"
+                app:layout_constraintTop_toTopOf="@+id/chipCategory"
+                android:layout_marginEnd="16dp"
+                tools:text="18 Oct" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

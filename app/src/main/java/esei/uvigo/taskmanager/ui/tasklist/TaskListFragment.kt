@@ -7,9 +7,6 @@ import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.*
 import androidx.core.content.ContextCompat
-import androidx.core.view.MenuHost
-import androidx.core.view.MenuProvider
-import androidx.lifecycle.Lifecycle
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -19,7 +16,6 @@ import androidx.recyclerview.widget.RecyclerView
 import esei.uvigo.taskmanager.R
 import esei.uvigo.taskmanager.databinding.FragmentTaskListBinding
 import esei.uvigo.taskmanager.viewmodel.TaskViewModel
-import java.util.*
 
 class TaskListFragment : Fragment() {
 
@@ -42,34 +38,18 @@ class TaskListFragment : Fragment() {
 
         setupRecyclerView()
         setupSwipeGestures()
-        setupMenu() // NUEVO: Configuración del menú actualizada
+
+        // Configuración del Floating Action Button (FAB)
+        binding.fabAddTask.setOnClickListener {
+            val action = TaskListFragmentDirections.actionTaskListFragmentToTaskFormFragment()
+            findNavController().navigate(action)
+        }
 
         viewModel.taskListItems.observe(viewLifecycleOwner) { taskListItems ->
             taskAdapter.submitList(taskListItems)
         }
 
         viewModel.refreshTasks()
-    }
-
-    // CORRECCIÓN: Implementación moderna del menú
-    private fun setupMenu() {
-        val menuHost: MenuHost = requireActivity()
-        menuHost.addMenuProvider(object : MenuProvider {
-            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-                menuInflater.inflate(R.menu.task_list_menu, menu)
-            }
-
-            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-                return when (menuItem.itemId) {
-                    R.id.action_add_task -> {
-                        val action = TaskListFragmentDirections.actionTaskListFragmentToTaskFormFragment()
-                        findNavController().navigate(action)
-                        true
-                    }
-                    else -> false
-                }
-            }
-        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
     private fun setupRecyclerView() {

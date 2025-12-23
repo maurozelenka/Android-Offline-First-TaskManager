@@ -3,7 +3,7 @@
 
     <string name="title_task_list">Mis Tareas</string>
     <string name="title_task_form">Nueva Tarea</string>
-    <string name="title_task_detail">Detalles de Tarea</string>
+    <string name="title_task_edit">Modificar Tarea</string> <string name="title_task_detail">Detalles de Tarea</string>
 
     <string name="label_title">Título</string>
     <string name="label_description">Descripción</string>

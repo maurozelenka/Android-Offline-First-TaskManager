@@ -7,9 +7,11 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import com.google.android.material.datepicker.MaterialDatePicker
 import esei.uvigo.taskmanager.R
 import esei.uvigo.taskmanager.databinding.FragmentTaskFormBinding
@@ -26,7 +28,11 @@ class TaskFormFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: TaskViewModel by activityViewModels()
+
+    private val args: TaskFormFragmentArgs by navArgs()
+
     private lateinit var currentTask: Task
+    private var isEditing = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -39,14 +45,24 @@ class TaskFormFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // CORRECCIÓN: Añadimos 'description' y aseguramos compatibilidad con el modelo
-        currentTask = Task(
-            title = "",
-            description = "", // Inicializamos la descripción vacía para evitar el error
-            category = Category.PERSONAL,
-            dueDate = LocalDate.now(),
-            isDone = false
-        )
+        val taskId = args.taskId
+        if (taskId != -1) {
+            val taskFound = viewModel.getTaskById(taskId)
+            if (taskFound != null) {
+                isEditing = true
+                currentTask = taskFound.copy()
+
+                binding.headerTitle.text = getString(R.string.title_task_edit)
+
+                (requireActivity() as AppCompatActivity).supportActionBar?.title = getString(R.string.title_task_edit)
+
+                binding.buttonSave.text = getString(R.string.action_save)
+            } else {
+                setupNewTask()
+            }
+        } else {
+            setupNewTask()
+        }
 
         binding.task = currentTask
         binding.lifecycleOwner = viewLifecycleOwner
@@ -56,13 +72,25 @@ class TaskFormFragment : Fragment() {
         setupSaveButton()
     }
 
+    private fun setupNewTask() {
+        isEditing = false
+        currentTask = Task(
+            title = "",
+            description = "",
+            category = Category.PERSONAL,
+            dueDate = LocalDate.now(),
+            isDone = false
+        )
+        binding.headerTitle.text = getString(R.string.title_task_form)
+        (requireActivity() as AppCompatActivity).supportActionBar?.title = getString(R.string.title_task_form)
+    }
+
     private fun setupCategoryDropdown() {
         val categories = Category.values().map { it.name }
         val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, categories)
 
         (binding.spinnerCategory as? AutoCompleteTextView)?.apply {
             setAdapter(adapter)
-            // CORRECCIÓN: Usamos '?.' y un valor por defecto porque category puede ser null
             setText(currentTask.category?.name ?: "", false)
 
             setOnItemClickListener { _, _, position, _ ->
@@ -97,8 +125,15 @@ class TaskFormFragment : Fragment() {
                 binding.layoutTitle.error = getString(R.string.error_required)
             } else {
                 binding.layoutTitle.error = null
-                viewModel.addTask(currentTask)
-                Toast.makeText(context, "Task saved", Toast.LENGTH_SHORT).show()
+
+                if (isEditing) {
+                    viewModel.updateTask(currentTask)
+                    Toast.makeText(context, "Task updated", Toast.LENGTH_SHORT).show()
+                } else {
+                    viewModel.addTask(currentTask)
+                    Toast.makeText(context, "Task saved", Toast.LENGTH_SHORT).show()
+                }
+
                 findNavController().popBackStack()
             }
         }
