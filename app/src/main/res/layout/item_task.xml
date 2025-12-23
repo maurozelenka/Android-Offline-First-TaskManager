@@ -11,16 +11,14 @@
     </data>
 
     <com.google.android.material.card.MaterialCardView
-        style="@style/Widget.MaterialComponents.CardView"
+        style="@style/Widget.Material3.CardView.Elevated"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
         android:layout_marginVertical="8dp"
         android:clickable="true"
         android:focusable="true"
-        app:cardElevation="2dp"
-        app:cardCornerRadius="16dp"
-        app:rippleColor="?attr/colorPrimaryContainer">
+        app:cardCornerRadius="16dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -56,17 +54,15 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipCategory"
-                style="@style/Widget.MaterialComponents.Chip.Action"
+                style="@style/Widget.Material3.Chip.Assist"
                 android:layout_width="wrap_content"
-                android:layout_height="32dp"
+                android:layout_height="wrap_content"
                 android:text="@{task.category.toString()}"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"
                 android:clickable="false"
                 app:chipMinTouchTargetSize="0dp"
-                app:chipStrokeWidth="0dp"
-                app:chipBackgroundColor="@android:color/transparent"
                 app:chipIconVisible="true"
                 app:chipIcon="@android:drawable/ic_menu_sort_by_size"
                 app:chipIconTint="?attr/colorOnSurfaceVariant"
