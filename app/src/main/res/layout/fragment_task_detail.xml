@@ -7,6 +7,7 @@
         <variable
             name="task"
             type="esei.uvigo.taskmanager.model.Task" />
+        <import type="android.view.View"/>
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -29,113 +30,212 @@
 
         <LinearLayout
             android:id="@+id/header_container"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:layout_marginTop="24dp"
             android:paddingHorizontal="24dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/toolbarDetail"
             app:layout_constraintTop_toBottomOf="@id/drag_handle">
 
             <TextView
                 android:id="@+id/detailTitle"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:text="@{task.title}"
                 android:textAppearance="?attr/textAppearanceHeadline6"
                 android:textStyle="bold"
                 android:textColor="?attr/colorOnSurface"
-                tools:text="Comprar leche y pan" />
-
-            <com.google.android.material.appbar.MaterialToolbar
-                android:id="@+id/toolbarDetail"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@android:color/transparent"
-                android:elevation="0dp"
-                app:menu="@menu/task_detail_menu"
-                app:navigationIcon="@null"
-                app:title="" />
+                tools:text="Comprar leche" />
         </LinearLayout>
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroup"
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbarDetail"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:paddingHorizontal="24dp"
-            app:layout_constraintStart_toStartOf="parent"
+            android:background="@android:color/transparent"
+            android:elevation="0dp"
+            app:menu="@menu/task_detail_menu"
+            app:navigationIcon="@null"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/header_container"
+            app:layout_constraintBottom_toBottomOf="@id/header_container" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/viewModeGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             app:layout_constraintTop_toBottomOf="@id/header_container">
 
-            <com.google.android.material.chip.Chip
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroup"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@{task.category.toString()}"
+                android:layout_marginTop="16dp"
+                android:paddingHorizontal="24dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <com.google.android.material.chip.Chip
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@{task.category.toString()}"
+                    android:textColor="?attr/colorPrimary"
+                    app:chipBackgroundColor="?attr/colorSurfaceVariant"
+                    android:clickable="false" />
+
+                <com.google.android.material.chip.Chip
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@{task.done ? @string/label_done : @string/label_pending}"
+                    android:textColor="?attr/colorOnPrimary"
+                    app:chipBackgroundColor="@{task.done ? @color/task_done_color : @color/task_pending_color}"
+                    android:clickable="false" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <TextView
+                android:id="@+id/detailDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:paddingHorizontal="24dp"
+                android:text="@{String.valueOf(task.dueDate)}"
+                android:textAppearance="?attr/textAppearanceBody2"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                app:drawableStartCompat="@android:drawable/ic_menu_my_calendar"
+                android:drawablePadding="8dp"
+                android:drawableTint="?attr/colorOutline"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/chipGroup" />
+
+            <View
+                android:id="@+id/divider"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:background="?attr/colorOutline"
+                android:alpha="0.2"
+                app:layout_constraintTop_toBottomOf="@id/detailDate" />
+
+            <TextView
+                android:id="@+id/detailDescriptionHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:paddingHorizontal="24dp"
+                android:text="@string/label_description"
+                android:textAppearance="?attr/textAppearanceSubtitle2"
                 android:textColor="?attr/colorPrimary"
-                app:chipBackgroundColor="?attr/colorSurfaceVariant"
-                android:clickable="false"
-                tools:text="PERSONAL" />
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/divider" />
 
-            <com.google.android.material.chip.Chip
+            <TextView
+                android:id="@+id/detailDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:paddingHorizontal="24dp"
+                android:text="@{task.description.length() == 0 ? @string/text_no_description : task.description}"
+                android:textAppearance="?attr/textAppearanceBody1"
+                android:textColor="?attr/colorOnSurface"
+                android:lineSpacingMultiplier="1.2"
+                app:layout_constraintTop_toBottomOf="@id/detailDescriptionHeader" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/editModeGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:paddingHorizontal="24dp"
+            app:layout_constraintTop_toBottomOf="@id/header_container">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutTitle"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="@string/label_title"
+                app:startIconDrawable="@android:drawable/ic_menu_edit"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editTextTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapSentences"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutCategory"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="@string/label_category"
+                app:startIconDrawable="@android:drawable/ic_menu_sort_by_size"
+                app:layout_constraintTop_toBottomOf="@id/layoutTitle">
+
+                <AutoCompleteTextView
+                    android:id="@+id/spinnerCategory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutDate"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="@string/label_due_date"
+                app:startIconDrawable="@android:drawable/ic_menu_my_calendar"
+                app:layout_constraintTop_toBottomOf="@id/layoutCategory">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editTextDate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:clickable="true"
+                    android:cursorVisible="false" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutDescription"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="@string/label_description"
+                app:startIconDrawable="@android:drawable/ic_menu_info_details"
+                app:layout_constraintTop_toBottomOf="@id/layoutDate">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editTextDescription"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:minLines="3"
+                    android:gravity="top|start" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/checkBoxDone"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@{task.done ? @string/label_done : @string/label_pending}"
-                android:textColor="?attr/colorOnPrimary"
-                app:chipBackgroundColor="@{task.done ? @color/task_done_color : @color/task_pending_color}"
-                android:clickable="false"
-                tools:text="Completada" />
-        </com.google.android.material.chip.ChipGroup>
+                android:layout_marginTop="16dp"
+                android:text="@string/label_done"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layoutDescription" />
 
-        <TextView
-            android:id="@+id/detailDate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:paddingHorizontal="24dp"
-            android:text="@{String.valueOf(task.dueDate)}"
-            android:textAppearance="?attr/textAppearanceBody2"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            app:drawableStartCompat="@android:drawable/ic_menu_my_calendar"
-            android:drawablePadding="8dp"
-            android:drawableTint="?attr/colorOutline"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/chipGroup"
-            tools:text="2023-12-31" />
-
-        <View
-            android:id="@+id/divider"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="16dp"
-            android:background="?attr/colorOutline"
-            android:alpha="0.2"
-            app:layout_constraintTop_toBottomOf="@id/detailDate" />
-
-        <TextView
-            android:id="@+id/detailDescriptionHeader"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:paddingHorizontal="24dp"
-            android:text="@string/label_description"
-            android:textAppearance="?attr/textAppearanceSubtitle2"
-            android:textColor="?attr/colorPrimary"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/divider" />
-
-        <TextView
-            android:id="@+id/detailDescription"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:paddingHorizontal="24dp"
-            android:text="@{task.description.length() == 0 ? @string/text_no_description : task.description}"
-            android:textAppearance="?attr/textAppearanceBody1"
-            android:textColor="?attr/colorOnSurface"
-            android:lineSpacingMultiplier="1.2"
-            app:layout_constraintTop_toBottomOf="@id/detailDescriptionHeader"
-            tools:text="Aquí va la descripción..." />
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
