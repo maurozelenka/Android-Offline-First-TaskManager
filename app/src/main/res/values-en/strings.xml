@@ -1,26 +1,23 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Task Manager</string>
-
     <string name="title_task_list">My Tasks</string>
     <string name="title_task_form">New Task</string>
-    <string name="title_task_edit">Edit Task</string> <string name="title_task_detail">Task Details</string>
-
+    <string name="title_task_edit">Edit Task</string>
+    <string name="title_task_detail">Task Details</string>
     <string name="label_title">Title</string>
     <string name="label_description">Description</string>
     <string name="label_category">Category</string>
     <string name="label_due_date">Due Date</string>
     <string name="label_done">Completed</string>
     <string name="label_pending">Pending</string>
-
     <string name="text_no_description">No description provided</string>
     <string name="error_required">This field is required</string>
     <string name="msg_task_saved">Task saved successfully</string>
     <string name="msg_confirm_delete">Delete this task?</string>
-
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_edit">Edit</string>
     <string name="action_delete">Delete</string>
     <string name="action_add_task">Add Task</string>
+    <string name="theme_toggle">Toggle Theme</string>
 </resources>

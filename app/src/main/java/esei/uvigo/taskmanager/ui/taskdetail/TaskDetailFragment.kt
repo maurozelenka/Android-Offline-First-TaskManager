@@ -137,18 +137,10 @@ class TaskDetailFragment : BottomSheetDialogFragment() {
         val newDescription = binding.editTextDescription.text.toString()
         val isDone = binding.checkBoxDone.isChecked
         val dateString = binding.editTextDate.text.toString()
-        val dueDate = try {
-            LocalDate.parse(dateString)
-        } catch (e: Exception) {
-            LocalDate.now()
-        }
+        val dueDate = try { LocalDate.parse(dateString) } catch (e: Exception) { LocalDate.now() }
 
         val categoryName = binding.spinnerCategory.text.toString()
-        val category = try {
-            Category.valueOf(categoryName)
-        } catch (e: Exception) {
-            Category.PERSONAL
-        }
+        val category = try { Category.valueOf(categoryName) } catch (e: Exception) { Category.PERSONAL }
 
         val updatedTask = task.copy(
             title = newTitle,
@@ -160,6 +152,13 @@ class TaskDetailFragment : BottomSheetDialogFragment() {
 
         viewModel.updateTask(updatedTask)
         isEditing = false
+
+        com.google.android.material.snackbar.Snackbar.make(
+            requireActivity().findViewById(android.R.id.content),
+            getString(R.string.msg_task_saved),
+            com.google.android.material.snackbar.Snackbar.LENGTH_SHORT
+        ).show()
+
         dismiss()
     }
 

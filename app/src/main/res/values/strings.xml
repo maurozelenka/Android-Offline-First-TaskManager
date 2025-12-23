@@ -1,25 +1,23 @@
 <resources>
-    <string name="app_name">Task Manager</string>
-
+    <string name="app_name">Gestor de Tareas</string>
     <string name="title_task_list">Mis Tareas</string>
     <string name="title_task_form">Nueva Tarea</string>
-    <string name="title_task_edit">Modificar Tarea</string> <string name="title_task_detail">Detalles de Tarea</string>
-
+    <string name="title_task_edit">Modificar Tarea</string>
+    <string name="title_task_detail">Detalles de Tarea</string>
     <string name="label_title">Título</string>
     <string name="label_description">Descripción</string>
     <string name="label_category">Categoría</string>
     <string name="label_due_date">Fecha Límite</string>
     <string name="label_done">Completada</string>
     <string name="label_pending">Pendiente</string>
-
     <string name="text_no_description">Sin descripción</string>
     <string name="error_required">Este campo es obligatorio</string>
     <string name="msg_task_saved">Tarea guardada correctamente</string>
     <string name="msg_confirm_delete">¿Borrar esta tarea?</string>
-
     <string name="action_save">Guardar</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_edit">Editar</string>
     <string name="action_delete">Eliminar</string>
     <string name="action_add_task">Añadir Tarea</string>
+    <string name="theme_toggle">Cambiar Tema</string>
 </resources>
