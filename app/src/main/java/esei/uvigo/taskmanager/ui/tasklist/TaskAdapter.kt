@@ -1,7 +1,12 @@
 package esei.uvigo.taskmanager.ui.tasklist
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AlphaAnimation
+import android.view.animation.Animation
+import android.view.animation.AnimationSet
+import android.view.animation.TranslateAnimation
 import androidx.recyclerview.widget.RecyclerView
 import esei.uvigo.taskmanager.databinding.ItemHeaderBinding
 import esei.uvigo.taskmanager.databinding.ItemTaskBinding
@@ -17,6 +22,8 @@ class TaskAdapter(
 
     var currentList: MutableList<TaskListItem> = mutableListOf()
         private set
+
+    private var lastPosition = -1
 
     fun submitList(list: List<TaskListItem>) {
         currentList = list.toMutableList()
@@ -44,9 +51,35 @@ class TaskAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = getItem(position)
+
+        setAnimation(holder.itemView, position)
+
         when (holder) {
             is HeaderViewHolder -> holder.bind(item as TaskListItem.Header)
             is TaskViewHolder -> holder.bind((item as TaskListItem.TaskItem).task, onTaskClicked)
+        }
+    }
+
+    private fun setAnimation(viewToAnimate: View, position: Int) {
+        if (position > lastPosition) {
+            val animSet = AnimationSet(true)
+
+            val translate = TranslateAnimation(
+                Animation.RELATIVE_TO_SELF, 0.0f,
+                Animation.RELATIVE_TO_SELF, 0.0f,
+                Animation.RELATIVE_TO_SELF, 0.5f,
+                Animation.RELATIVE_TO_SELF, 0.0f
+            )
+            translate.duration = 400
+
+            val alpha = AlphaAnimation(0.0f, 1.0f)
+            alpha.duration = 400
+
+            animSet.addAnimation(translate)
+            animSet.addAnimation(alpha)
+
+            viewToAnimate.startAnimation(animSet)
+            lastPosition = position
         }
     }
 

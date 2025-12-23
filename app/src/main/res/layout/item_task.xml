@@ -18,11 +18,13 @@
         android:layout_marginVertical="8dp"
         android:clickable="true"
         android:focusable="true"
-        app:cardCornerRadius="16dp">
+        app:cardCornerRadius="16dp"
+        app:cardElevation="2dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:paddingBottom="12dp">
 
             <View
                 android:id="@+id/statusIndicator"
@@ -58,17 +60,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@{task.category.toString()}"
-                android:textColor="?attr/colorOnSurfaceVariant"
+                app:categoryStyle="@{task.category}"
                 android:layout_marginTop="8dp"
-                android:layout_marginBottom="16dp"
+                android:layout_marginStart="16dp"
                 android:clickable="false"
                 app:chipMinTouchTargetSize="0dp"
                 app:chipIconVisible="true"
-                app:chipIcon="@android:drawable/ic_menu_sort_by_size"
-                app:chipIconTint="?attr/colorOnSurfaceVariant"
-                app:layout_constraintStart_toStartOf="@+id/textViewTaskTitle"
+                app:layout_constraintStart_toEndOf="@+id/statusIndicator"
                 app:layout_constraintTop_toBottomOf="@+id/textViewTaskTitle"
-                app:layout_constraintBottom_toBottomOf="parent"
                 tools:text="PERSONAL" />
 
             <TextView
@@ -82,7 +81,7 @@
                 app:layout_constraintBottom_toBottomOf="@+id/chipCategory"
                 app:layout_constraintTop_toTopOf="@+id/chipCategory"
                 android:layout_marginEnd="16dp"
-                tools:text="18 Oct" />
+                tools:text="2023-10-15" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

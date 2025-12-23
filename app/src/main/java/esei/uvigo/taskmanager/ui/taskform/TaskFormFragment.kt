@@ -128,10 +128,10 @@ class TaskFormFragment : Fragment() {
 
                 if (isEditing) {
                     viewModel.updateTask(currentTask)
-                    Toast.makeText(context, "Task updated", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, getString(R.string.msg_task_updated), Toast.LENGTH_SHORT).show()
                 } else {
                     viewModel.addTask(currentTask)
-                    Toast.makeText(context, "Task saved", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, getString(R.string.msg_task_saved), Toast.LENGTH_SHORT).show()
                 }
 
                 findNavController().popBackStack()
