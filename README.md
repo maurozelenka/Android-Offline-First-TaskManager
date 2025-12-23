@@ -1,80 +1,75 @@
-# 📱 Mobile Task Manager – Assignment 12: Repository & WorkManager (Offline-First)
+# 📱 Mobile Task Manager – Assignment 13: Material Design 3 & UI Polish
 
-This repository contains the implementation for **Assignment 12** of the Task Manager App project, including the **Extra Points** extension for full Offline-First capability.
+This repository contains the implementation for **Assignment 13** (Final Polish) of the Task Manager App project. Building upon the Offline-First architecture from the previous assignment, this update focuses on **UI Modernization** using **Material Design 3**, improving user interaction, and adding visual polish.
 
 ## 🎯 Assignment Goal
 
-The primary objective of this assignment is to evolve the architecture from a simple REST client to a robust **Offline-First Application**. We have implemented the **Repository Pattern** to unify data sources and integrated **WorkManager** to handle background synchronization. The app now allows users to create, edit, and delete tasks without an active internet connection, synchronizing changes automatically when the network becomes available.
+The primary objective is to elevate the look, feel, and usability of the application. We have transitioned from legacy widgets to modern **Material 3 Components**, implemented a consistent theming system, and introduced advanced interaction patterns like **Modal Bottom Sheets** and **Staggered Animations** to create a production-ready user experience.
 
-## 🚀 Key Features & Architecture Changes
+## 🚀 Key Features & UI Modernization
 
-### 🏗️ Repository Pattern (Single Source of Truth)
-- **Unified Data Access:** The `TaskRepository` class now acts as the mediator between the **ViewModel**, the **Room Database** (Local), and the **REST API** (Remote).
-- **Local-First Logic:** The UI always observes the local Room database using `LiveData`. This ensures instant UI updates and zero loading screens for the user, regardless of network latency.
-- **Smart Refresh:** When the app opens, the Repository fetches fresh data from the API and silently updates the local database in the background.
+### 🎨 Material Design 3 Theming
+- **Consistent Theme:** Applied `Theme.Material3.DayNight.NoActionBar` across the entire app.
+- **Custom Color Scheme:** Defined semantic colors (Primary, Secondary, Error, Surface) in `colors.xml`, fully compatible with **Light** and **Dark** modes.
+- **Typography:** Custom text styles (`Headline`, `Body`) used consistently to avoid hardcoded text sizes.
 
-### ☁️ Offline-First & WorkManager
-**Deferred Synchronization:** Operations (Create, Update, Delete) are no longer blocking network calls.
-    1. The action is applied immediately to the local database.
-    2. The task is marked with a specific `SyncState`.
-    3. A `WorkRequest` is enqueued to `WorkManager`.
-**TaskSyncWorker:** A background worker (`TaskSyncWorker`) runs when the device has network connectivity. It scans the database for "dirty" tasks (pending changes) and pushes them to the Cloud API.
-**Resilience:** The app is fully functional in Airplane Mode.
+### 📱 Modern Interaction Patterns
+- **Dynamic Modal Bottom Sheet:** The Task Detail/Edit screen is now a flexible **Bottom Sheet** with advanced behavior:
+  - **Half-Screen:** Opens initially at 60% height for quick viewing.
+  - **Full-Screen:** Automatically expands when entering "Edit Mode" or scrolling.
+  - **Gestures:** Supports standard **"swipe-down-to-dismiss"** for seamless navigation.
+- **Floating Action Button (FAB):** Replaced the toolbar "Add" button with a standard FAB for creating tasks.
+- **Material Toolbar:** Implemented a customizable toolbar that handles app-level actions and navigation.
 
-### 🔄 Sync State Machine
-To track changes while offline, the `TaskEntity` now includes a `SyncState` enum:
- - **`SYNCED`**: Data matches the server.
- - **`PENDING_CREATE`**: Created locally, waiting to be sent to API.
- - **`PENDING_UPDATE`**: Modified locally, waiting to be updated on API.
- - **`PENDING_DELETE`**: Marked for deletion locally, waiting to be deleted on API.
+### 🌍 Internationalization 
+- **Multi-language Support:** The app is fully localized for **English** (default) and **Spanish**.
+- All UI text (labels, buttons, messages) automatically adapts to the device's language settings.
+
+### ✨ "Extra Polish" Features (Bonus)
+- **Staggered List Animations:** Tasks slide in smoothly from the bottom when the list loads (`Alpha` + `Translate` animations).
+- **Smart Chips:** Category tags change color and icon dynamically based on the category (e.g., 🔴 Red/Alert for "Urgent", 🔵 Blue/Briefcase for "Work").
+- **Snackbars:** Replaced intrusive Toasts with Snackbars for non-blocking feedback (e.g., "Task saved").
+Full-Screen: Automatically expands to full-screen when entering "Edit Mode" or scrolling.
 
 ## 🛠 Technical Implementation Details
 
-**`TaskRepository.kt`:**
- - Injects `TaskDao`, `TaskApiService`, and `WorkManager`.
- - Handles the logic of "Write Local -> Schedule Sync".
- - Keeps local IDs stable while mapping remote IDs from the server.
+**`TaskDetailFragment.kt`:**
+ - Refactored to inherit from `BottomSheetDialogFragment`.
+ - Manages internal state to switch between "View Mode" and "Edit Mode" without changing fragments.
+ - Configures `BottomSheetBehavior` to handle half-expanded and fully-expanded states.
 
-**`TaskSyncWorker.kt`:**
- - Extends `CoroutineWorker` for asynchronous background work.
- - Queries the database for tasks with `SyncState != SYNCED`.
- - Executes the appropriate API call (`POST`, `PUT`, `DELETE`) based on the state.
- - Updates the local record to `SYNCED` upon success.
+**`BindingAdapters.kt`:**
+ - Contains custom logic to dynamically style `Chip` views (colors/icons) directly from XML.
 
-**`Converters.kt`:**
- - Updated to handle the conversion of the `SyncState` enum and `LocalDate` for Room storage.
+**`TaskAdapter.kt`:**
+ - Implements `AnimationSet` in `onBindViewHolder` to trigger entry animations for new list items.
 
-**UI Updates:**
- - **MenuProvider:** Migrated deprecated `setHasOptionsMenu` to the new `MenuProvider` API in Fragments.
- - **Optimized Navigation:** Fixed navigation arguments passing `Task` objects and IDs safely.
+**`TaskFormFragment.kt` & XMLs:**
+ - Migrated all input fields to `TextInputLayout` + `TextInputEditText`.
+ - Replaced standard `Spinner` with `ExposedDropdownMenu` (AutoTextView).
+ - Implemented `MaterialDatePicker` for date selection.
 
-## 🧪 How to Test (Offline Capability)
+## 🧪 How to Test (UI & Polish)
 
-Since the API key expires, follow these steps to verify the architecture:
-
-1.  **Update API Key:** Get a new URL from [CrudCrud](https://crudcrud.com) and update `RetrofitClient.kt`.
-2.  **Initial Run:** Run the app with internet to download any existing data.
-3.  **Go Offline:** Enable **Airplane Mode** on the emulator/device.
-4.  **Perform Actions:** Create a task, edit another, and delete a third one.
-    **Observation:** The UI updates **instantly**. The app does not crash.
-5.  **Go Online:** Disable Airplane Mode.
-6.  **Verify:** Wait a few seconds (WorkManager triggers). Check the CrudCrud web interface; your changes should appear there automatically.
+1.  **Language Test:** Change your device language to **English** or **Spanish** and verify all texts update instantly.
+2.  **Bottom Sheet Gestures:**
+    - Tap a task to open the sheet (Half-height).
+    - Swipe down to close it.
+    - Tap "Edit" to expand it to Full-height.
+3.  **Visual Experience:** Open the app and observe the tasks sliding in.
+4.  **Theme Toggle:** Use the menu option to switch between Light and Dark themes.
+5.  **Category Logic:** Create an "Urgent" task and verify the chip appears red with an alert icon.
 
 ## 🚧 Limitations
 
- - **API Key Expiration:** The backend utilizes CrudCrud, a free API service. **Endpoints expire after 24 hours.** You must update `RetrofitClient.kt` 
- - **Conflict Resolution:** The current sync logic follows a "Last Write Wins" approach locally. Complex server-side conflict resolution is outside the scope of this assignment.
+ - **Tablet Layout:** The Bottom Sheet is optimized for mobile devices. On larger screens, a Side Sheet might be a better alternative (future improvement).
+ - **Conflict Resolution:** The offline-first logic (from Assignment 12) remains active; UI updates reflect the local database state immediately.
 
 ## 📦 Libraries Used
 
- - **Android Jetpack WorkManager:** For reliable background processing.
- - **Room Database:** For local persistence.
- - **Retrofit 2 + Moshi:** For networking.
- - **Coroutines & Flow:** For asynchronous operations.
- - **Navigation Component:** For fragment management.
- - **ViewModel & LiveData:** For MVVM architecture.
+ - **Google Material Components:** For MD3 widgets (`MaterialCardView`, `BottomSheet`, `FloatingActionButton`).
 
-> This assignment is part of the Mobile Development course at Universidad de Vigo.  
+> This assignment is part of the Mobile Development course at Universidad de Vigo. 
 > See the course syllabus and lab instructions for more details.
 
-✅ **Assignment 12 released**  
+✅ **Assignment 13 released**
