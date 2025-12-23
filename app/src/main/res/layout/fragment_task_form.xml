@@ -5,118 +5,132 @@
 
     <data>
         <variable
+            name="viewModel"
+            type="esei.uvigo.taskmanager.viewmodel.TaskViewModel" />
+        <variable
             name="task"
             type="esei.uvigo.taskmanager.model.Task" />
     </data>
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="16dp"
-            tools:context=".ui.taskform.TaskFormFragment">
+            android:padding="24dp">
+
+            <TextView
+                android:id="@+id/headerTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/title_task_form"
+                android:textAppearance="?attr/textAppearanceHeadline6"
+                android:textColor="?attr/colorPrimary"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginBottom="24dp" />
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/textInputLayoutTitle"
+                android:id="@+id/layoutTitle"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/hint_title"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+                android:layout_marginTop="24dp"
+                android:hint="@string/label_title"
+                app:errorEnabled="true"
+                app:startIconDrawable="@android:drawable/ic_menu_edit"
+                app:layout_constraintTop_toBottomOf="@id/headerTitle">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/editTextTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:text="@={task.title}"
                     android:inputType="textCapSentences"
-                    android:text="@={task.title}" />
+                    android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/textInputLayoutDescription"
+                android:id="@+id/layoutDescription"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:hint="@string/hint_description"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/textInputLayoutTitle">
+                android:hint="@string/label_description"
+                app:startIconDrawable="@android:drawable/ic_menu_info_details"
+                app:layout_constraintTop_toBottomOf="@id/layoutTitle">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/editTextDescription"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="top"
-                    android:inputType="textMultiLine|textCapSentences"
-                    android:lines="5"
-                    android:text="@={task.description}" />
+                    android:text="@={task.description}"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:minLines="3"
+                    android:gravity="top|start" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/textInputLayoutCategory"
+                android:id="@+id/layoutCategory"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:hint="@string/hint_category"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/textInputLayoutDescription">
+                android:hint="@string/label_category"
+                app:startIconDrawable="@android:drawable/ic_menu_sort_by_size"
+                app:layout_constraintTop_toBottomOf="@id/layoutDescription">
 
                 <AutoCompleteTextView
-                    android:id="@+id/autoCompleteCategory"
+                    android:id="@+id/spinnerCategory"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="none" />
+                    android:inputType="none"
+                    tools:text="PERSONAL" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/textInputLayoutDueDate"
+                android:id="@+id/layoutDate"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:hint="@string/hint_due_date"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/textInputLayoutCategory">
+                android:hint="@string/label_due_date"
+                app:startIconDrawable="@android:drawable/ic_menu_my_calendar"
+                app:layout_constraintTop_toBottomOf="@id/layoutCategory">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/editTextDueDate"
+                    android:id="@+id/editTextDate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="date"
+                    android:focusable="false"
+                    android:clickable="true"
+                    android:cursorVisible="false"
                     android:text="@{String.valueOf(task.dueDate)}" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <CheckBox
-                android:id="@+id/checkBoxIsDone"
-                android:layout_width="0dp"
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/checkBoxDone"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="@string/label_completed"
-                android:textSize="16sp"
-
+                android:text="@string/label_done"
                 android:checked="@={task.done}"
-
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/textInputLayoutDueDate" />
+                app:layout_constraintTop_toBottomOf="@id/layoutDate" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonSave"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/label_save"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/checkBoxIsDone" />
+                android:layout_marginTop="32dp"
+                android:text="@string/action_save"
+                android:padding="12dp"
+                app:icon="@android:drawable/ic_menu_save"
+                app:iconGravity="textStart"
+                app:layout_constraintTop_toBottomOf="@id/checkBoxDone" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
